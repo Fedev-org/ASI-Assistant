@@ -1,89 +1,118 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>ASI Assistant</title>
-<meta name="claude:search" content="ASI Assistant is a lookup tool for the Annual Survey of Industries 2024-25. Paste HS 2022 or NPCMS codes to convert between them, then see which factories make those products, how much they make and sell, and which domestic and imported inputs they use. Tables, a chart builder, saved code lists, factory records and Excel download, in a plain neutral layout. Also: HS to NPCMS converter, ASI block J, H and I explorer.">
+<meta name="claude:search" content="ASI Assistant: lookup tool for the Annual Survey of Industries 2024-25. Convert HS 2022 and NPCMS codes, then see which factories make those products, their output and sales, and their domestic and imported inputs. Tables, charts, saved lists, factory records and Excel download. FED brand colours on a white base.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#17191c);--panel:light-dark(#f7f7f8,#1f2226);--ink:light-dark(#1b1d1f,#eceef0);--mute:light-dark(#5c6166,#a9b0b7);--line:light-dark(#d9dbdd,#3a3f45);--edge:light-dark(#a9adb1,#5b626a);--head:var(--ink);--acc:light-dark(#133e68,#a9c8e8);--s1:light-dark(#2f6296,#4a8ad4);--s2:light-dark(#009f75,#1f9e78);--wash:light-dark(#eceef0,#2a2e33)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#fff;--page:#f6f8fa;--panel:#f2f5f8;--ink:#1a1a1a;--mute:#4a4a4a;--line:#e1e6ec;--edge:#c2c1c2;--head:#133e68;--acc:#133e68;--ming:#009f75;--s1:#133e68;--s2:#009f75;--wash:#e3eaf1;--r:6px;--sh:0 1px 2px rgba(19,62,104,.06),0 4px 16px rgba(19,62,104,.06)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Arial,Helvetica,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.5 Arial,Helvetica,sans-serif;overflow-x:clip}
 .w{max-width:1320px;margin:auto;padding-inline:max(16px,2.5vw)}
-h1,h2,h3,p{margin:0}h2{font-size:24px;line-height:1.2;color:var(--head)}h3{font-size:18px;color:var(--head)}
-button,select,input,textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--edge);border-radius:2px;min-height:44px;padding:8px 12px}
-button{cursor:pointer;font-weight:700;color:var(--head)}button:hover{background:var(--wash)}
-button.go{background:light-dark(#133e68,#d6e4f2);border-color:transparent;color:light-dark(#fff,#111)}button.go:hover{background:light-dark(#0b2a48,#fff)}
-:focus-visible{outline:3px solid var(--acc);outline-offset:1px}[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}h2{font-size:22px;line-height:1.25;color:var(--head)}h3{font-size:17px;color:var(--head)}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--edge);border-radius:4px;min-height:42px;padding:8px 12px}
+input,select,textarea{transition:border-color .15s}input:hover,select:hover,textarea:hover{border-color:#8a96a3}
+button{cursor:pointer;font-weight:700;color:var(--head);transition:background .15s,border-color .15s}button:hover{background:var(--wash);border-color:#9fb1c4}button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--head);border-color:var(--head);color:#fff;padding-inline:22px}button.go:hover{background:#0b2a48}
+:focus-visible{outline:3px solid #b8e6d7;outline-offset:1px;border-color:var(--ming)}[hidden]{display:none!important}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.mute{color:var(--mute);font-size:14px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 
 <style>
-header{border-bottom:1px solid var(--line)}header .w{display:flex;gap:16px;align-items:center;justify-content:space-between;padding-block:14px}header h1{font-size:clamp(21px,2.6vw,26px);line-height:1.15}header p{color:var(--mute);font-size:14px;margin-top:3px}header img{width:140px;height:auto;flex:none;background:#fff;padding:4px}
-@media(max-width:520px){header img{width:100px}}
+.bar{display:flex;gap:2px;height:6px}.bar i{flex:0 0 73%;background:var(--head)}.bar b{flex:1;background:var(--ming)}
+header{background:var(--bg);border-bottom:1px solid var(--line)}header .w{display:flex;gap:16px;align-items:center;justify-content:space-between;padding-block:16px}
+header h1{font-size:clamp(22px,2.6vw,28px);line-height:1.15;color:var(--head)}header p{color:var(--mute);font-size:14px;margin-top:4px}header img{width:150px;height:auto;flex:none}
+@media(max-width:520px){header img{width:104px}}
 </style>
-<header><div class="w"><div><h1>ASI Assistant</h1><p>Annual Survey of Industries 2024-25, blocks J, H and I</p></div><img src="logo-dark-text.png" alt="Foundation for Economic Development"></div></header>
+<div class="bar" aria-hidden="true"><i></i><b></b></div>
+<header><div class="w"><div><h1>ASI Assistant</h1><p>Annual Survey of Industries 2024-25: products, factories and inputs</p></div><img src="logo-dark-text.png" alt="Foundation for Economic Development"></div></header>
 
 <style>
-#ask{background:var(--panel);border-bottom:1px solid var(--line)}#ask .w{padding-block:18px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px}
-.seg{display:flex}.seg button{flex:1;border-radius:0}.seg button+button{border-left:0}.seg button{font-weight:400}.seg [aria-pressed=true]{background:var(--wash);font-weight:700;box-shadow:inset 0 -3px var(--acc)}
-textarea{width:100%;height:196px;min-height:118px;line-height:1.6;font-variant-numeric:tabular-nums;resize:vertical;margin-block:10px;display:block}
-label{display:block;font-size:14px;font-weight:700;color:var(--head)}label select,label input{display:block;width:100%;margin-top:4px;font-weight:400;color:var(--ink)}
-.fil{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.pick{position:relative}#hits{position:absolute;z-index:5;left:0;right:0;top:100%;background:var(--bg);border:1px solid var(--line);max-height:320px;overflow:auto}#hits button{display:block;width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);font-weight:400;font-size:14px}
-@media(max-width:820px){#ask .w{grid-template-columns:minmax(0,1fr)}}
+#ask{padding:22px 24px;margin-top:22px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px}
+.lab{font-size:13px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.seg{display:inline-flex;background:var(--panel);border-radius:6px;padding:3px;gap:3px}.seg button{border:0;min-height:36px;font-weight:400;color:var(--mute);background:none;border-radius:4px;padding-inline:16px}.seg [aria-pressed=true]{background:var(--bg);color:var(--head);font-weight:700;box-shadow:0 1px 3px rgba(19,62,104,.15)}
+textarea{width:100%;height:180px;min-height:110px;line-height:1.6;font-variant-numeric:tabular-nums;resize:vertical;margin-block:12px 10px;display:block;background:#fbfcfd}
+label{display:block;font-size:13px;font-weight:700;color:var(--head)}label select,label input{display:block;width:100%;margin-top:5px;font-weight:400;color:var(--ink)}
+.fil{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pick{position:relative}#hits{position:absolute;z-index:5;left:0;right:0;top:100%;margin-top:4px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);max-height:320px;overflow:auto}#hits button{display:block;width:100%;text-align:start;border:0;border-radius:0;border-bottom:1px solid var(--line);font-weight:400;font-size:14px;color:var(--ink)}#hits b{color:var(--head)}
+@media(max-width:820px){#ask{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section id="ask"><div class="w">
+<div class="w"><section id="ask" class="card">
  <div>
-  <div class="seg" role="group" aria-label="Type of code"><button id="m-hs" aria-pressed="true">I have HS 2022 codes</button><button id="m-np" aria-pressed="false">I have NPCMS codes</button></div>
-  <textarea id="codes" aria-label="Codes" spellcheck="false"></textarea>
-  <div class="row"><button class="go" id="go">Find</button><button id="clr">Clear</button><select id="lists" aria-label="Open a list"></select><button id="keep">Save list</button></div>
-  <form class="row" id="kform" hidden style="margin-top:10px"><input id="kname" aria-label="Name for this list" placeholder="Name for this list" maxlength="40"><button>Save</button><button type="button" id="kdel">Delete this list</button></form>
-  <p class="mute" id="cnt" role="status" style="margin-top:8px"></p><p class="mute" id="hint" ></p>
+  <div class="lab">Your codes</div>
+  <div class="seg" role="group" aria-label="Type of code"><button id="m-hs" aria-pressed="true">HS 2022</button><button id="m-np" aria-pressed="false">NPCMS 2011</button></div>
+  <textarea id="codes" aria-label="Codes" spellcheck="false" placeholder="Paste codes here, one per line"></textarea>
+  <div class="row"><button class="go" id="go">Search</button><button id="clr">Clear</button><select id="lists" aria-label="Saved lists"></select><button id="keep">Save list</button></div>
+  <form class="row" id="kform" hidden style="margin-top:10px"><input id="kname" aria-label="List name" placeholder="List name" maxlength="40"><button>Save</button><button type="button" id="kdel">Delete</button></form>
+  <p class="mute" id="cnt" role="status" style="margin-top:8px"></p><p class="mute" id="hint"></p>
  </div>
  <div>
-  <div class="pick"><label>Look up a code by name<input id="q" type="search" autocomplete="off" placeholder="For example: centrifugal pump"></label><div id="hits" hidden></div></div>
-  <div class="fil" style="margin-top:12px">
+  <div class="lab">Refine</div>
+  <div class="pick"><label>Find a code by name<input id="q" type="search" autocomplete="off" placeholder="e.g. centrifugal pump"></label><div id="hits" hidden></div></div>
+  <div class="fil" style="margin-top:14px">
    <label>State<select id="state"><option value="">All states</option></select></label>
    <label>Industry (NIC)<select id="nic"><option value="">All industries</option></select></label>
-   <label>These products must be<select id="share"><option value="0">Any share of factory output</option><option value=".25">At least 25% of output</option><option value=".5">At least 50% of output</option><option value=".75">At least 75% of output</option><option value=".9">At least 90% of output</option></select></label>
-   <label>Totals show<select id="wt"><option value="1">All-India estimate (weighted)</option><option value="0">Surveyed factories only</option></select></label>
+   <label>Share of factory output<select id="share"><option value="0">Any share</option><option value=".25">25% or more</option><option value=".5">50% or more</option><option value=".75">75% or more</option><option value=".9">90% or more</option></select></label>
+   <label>Totals<select id="wt"><option value="1">All-India (weighted)</option><option value="0">Surveyed only</option></select></label>
   </div>
  </div>
-</div></section>
+</section></div>
 
 <style>
-#kpi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-block:1px solid var(--line);margin-block:18px}
-#kpi div{padding:12px 14px;border-left:1px solid var(--line)}#kpi div:first-child{border-left:0;padding-left:0}#kpi b{display:block;font-size:clamp(21px,2.4vw,30px);line-height:1.15;color:var(--head)}#kpi span{font-size:14px;color:var(--mute)}
-.note{background:var(--panel);border:1px solid var(--line);padding:10px 14px;margin-bottom:12px;font-size:15px}.note button{min-height:36px;padding:4px 10px;margin-top:8px}
-.tabs{display:flex;border-bottom:1px solid var(--edge);overflow-x:auto}.tabs button{flex:none;border:0;border-radius:0;background:none}.tabs button{font-weight:400}.tabs [aria-selected=true]{font-weight:700;box-shadow:inset 0 -3px var(--acc)}
-.tabs .x{margin-left:auto;text-decoration:underline}
-.sec{padding-block:16px}.sec>.row{margin-block:10px}.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:14px}th{background:var(--panel);border-bottom:1px solid var(--edge);text-align:start;vertical-align:bottom;padding:0}th button,th span{display:block;width:100%;background:none;border:0;color:var(--ink);font-size:13px;text-align:inherit;padding:8px;min-height:40px;line-height:1.25}th button:hover{background:var(--wash)}
-th.n button{min-width:84px}.sec table{margin-top:6px}td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}.n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
-td.d{min-width:190px}td.c{white-space:nowrap}td.hs{min-width:130px}tr.go:hover td{background:var(--wash);cursor:pointer}td button{min-height:0;padding:0;border:0;background:none;color:var(--acc);text-decoration:underline;text-align:start}td button.rm{color:var(--mute);font-weight:400}
-td input{min-height:0;width:20px;height:20px}
-@media(max-width:820px){#kpi{grid-template-columns:1fr 1fr}#kpi div{padding-left:0;border-left:0}}
-dialog{width:min(1080px,94vw);max-height:90vh;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:18px;overflow:auto}dialog::backdrop{background:#0009}dialog .sec{padding-block:10px}
-#wait{padding-block:40px;font-size:18px}
-#tip{position:fixed;z-index:20;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--edge);padding:8px 10px;font-size:14px;max-width:300px;white-space:pre-line}
-.ch{border-top:1px solid var(--line);padding-block:16px}.ch svg{display:block;width:100%;font-family:Arial,Helvetica,sans-serif;margin-top:10px}.ch .row{justify-content:space-between}.ch .row button{font-weight:400;min-height:36px;padding:4px 10px;font-size:14px}.hit{cursor:pointer}.ch g[data-i]:hover rect,.ch g.hit:focus rect{fill:var(--wash)}
-.lg{display:flex;gap:16px;font-size:14px;margin-top:6px}.lg i{display:inline-block;width:12px;height:12px;margin-right:6px}.two{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:0 36px}.pickr{display:grid;grid-template-columns:2fr 2fr 1fr;gap:12px;margin-block:12px}
-.cols{position:relative}.cols summary{cursor:pointer;border:1px solid var(--edge);padding:9px 12px;list-style:none}.cols div{position:absolute;z-index:6;background:var(--bg);border:1px solid var(--edge);padding:8px 14px;width:270px;max-height:340px;overflow:auto}.cols label{display:flex;gap:8px;align-items:center;font-weight:400;padding:5px 0;color:var(--ink)}.cols input{width:18px;height:18px;min-height:0;margin:0}
-@media(max-width:820px){.two,.pickr{grid-template-columns:minmax(0,1fr)}}
+#kpi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-block:22px 18px}
+#kpi div{background:var(--bg);border:1px solid var(--line);border-top:3px solid var(--ming);border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh)}#kpi b{display:block;font-size:clamp(21px,2.3vw,28px);line-height:1.15;color:var(--head)}#kpi span{font-size:13px;color:var(--mute)}
+.note{background:#fff8ec;border:1px solid #fde3bd;border-left:4px solid #feb95f;border-radius:var(--r);padding:10px 14px;margin-block:0 14px;font-size:14px}.note button{min-height:34px;padding:4px 12px;margin-top:8px}
+#res{margin-top:0}.panel{padding:4px 20px 8px}
+.tabs{display:flex;border-bottom:1px solid var(--line);overflow-x:auto;padding-inline:8px;gap:4px;align-items:center}.tabs button{flex:none;border:0;border-radius:0;background:none;font-weight:400;color:var(--mute);min-height:50px;padding-inline:14px;box-shadow:inset 0 -3px transparent}.tabs button:hover{background:none;color:var(--head)}.tabs [aria-selected=true]{font-weight:700;color:var(--head);box-shadow:inset 0 -3px var(--ming)}
+.tabs .x{margin-left:auto;border:1px solid var(--edge);border-radius:4px;min-height:36px;color:var(--head);font-weight:700}.tabs .x:hover{background:var(--wash)}
+.sec{padding-block:18px}.sec>.row{margin-block:12px}.sec>p.mute{margin-top:4px}.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r)}
+table{border-collapse:collapse;width:100%;font-size:14px}th{background:var(--panel);border-bottom:1px solid var(--line);text-align:start;vertical-align:bottom;padding:0}th button,th span{display:block;width:100%;background:none;border:0;border-radius:0;color:var(--head);font-size:13px;text-align:inherit;padding:9px 10px;min-height:42px;line-height:1.25}th button:hover{background:var(--wash)}
+th.n button{min-width:84px}.sec table{margin-top:0}td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}tbody tr:last-child td{border-bottom:0}.n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.d{min-width:190px}td.c{white-space:nowrap}td.hs{min-width:130px}tbody tr:hover td{background:#f8fafc}tr.go:hover td{background:var(--panel);cursor:pointer}td button{min-height:0;padding:0;border:0;background:none;color:var(--head);text-decoration:underline;text-decoration-color:#9fb1c4;text-underline-offset:3px;text-align:start}td button:hover{background:none;text-decoration-color:var(--ming)}td button.rm{color:var(--mute);font-weight:400}
+td input{min-height:0;width:18px;height:18px;accent-color:var(--ming)}
+@media(max-width:980px){#kpi{grid-template-columns:1fr 1fr}}
+dialog{width:min(1080px,94vw);max-height:90vh;border:0;border-top:4px solid var(--ming);border-radius:var(--r);background:var(--bg);color:var(--ink);padding:22px 24px;overflow:auto;box-shadow:0 20px 60px rgba(11,42,72,.3)}dialog::backdrop{background:rgba(11,42,72,.45)}dialog .sec{padding-block:10px}
+#wait{padding-block:40px;font-size:17px;color:var(--mute)}
+#empty{padding:44px 28px;margin-top:22px;text-align:center}#empty h2{margin-bottom:6px}#empty ol{list-style:none;padding:0;margin:26px auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:820px;text-align:start}#empty li{border:1px solid var(--line);border-radius:var(--r);padding:16px}#empty li b{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--panel);color:var(--head);margin-bottom:10px}
+@media(max-width:700px){#empty ol{grid-template-columns:1fr}}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:4px;box-shadow:var(--sh);padding:8px 10px;font-size:13px;max-width:300px;white-space:pre-line}
+.ch{border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-top:14px}.ch svg{display:block;width:100%;font-family:Arial,Helvetica,sans-serif;margin-top:10px}.ch .row{justify-content:space-between}.ch .row button{font-weight:400;min-height:34px;padding:4px 10px;font-size:13px}.hit{cursor:pointer}.ch g[data-i]:hover rect,.ch g.hit:focus rect{fill:var(--panel)}
+.lg{display:flex;gap:16px;font-size:13px;margin-top:6px}.lg i{display:inline-block;width:12px;height:12px;margin-right:6px;border-radius:2px}.two{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}.pickr{display:grid;grid-template-columns:2fr 2fr 1fr;gap:12px;margin-block:12px}
+.cols{position:relative}.cols summary{cursor:pointer;border:1px solid var(--edge);border-radius:4px;padding:9px 12px;list-style:none;color:var(--head);font-weight:700}.cols div{position:absolute;z-index:6;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:8px 14px;width:270px;max-height:340px;overflow:auto}.cols label{display:flex;gap:8px;align-items:center;font-weight:400;padding:5px 0;color:var(--ink)}.cols input{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--ming)}
+.help{margin-top:22px;padding:4px 20px}.help summary{cursor:pointer;padding-block:12px;color:var(--head);font-weight:700}.help dl{display:grid;grid-template-columns:max-content 1fr;gap:8px 20px;margin:4px 0 16px;font-size:14px;max-width:90ch}.help dt{font-weight:700;color:var(--head)}.help dd{margin:0;color:var(--mute)}
+footer{margin-top:28px;border-top:1px solid var(--line);background:var(--bg)}footer .w{padding-block:16px;font-size:13px;color:var(--mute)}
+@media(max-width:820px){.two,.pickr{grid-template-columns:minmax(0,1fr)}.help dl{grid-template-columns:1fr}}
 </style>
 <div id="tip" hidden></div>
-<main class="w" style="padding-bottom:40px">
- <p id="wait" role="status">Loading the survey data</p>
+<main class="w" style="padding-bottom:8px">
+ <p id="wait" role="status">Loading data</p>
  <div id="out" hidden>
-  <div id="kpi" aria-live="polite"></div><div id="notes"></div>
-  <div class="tabs" role="tablist"><button role="tab" id="t-codes">Code match</button><button role="tab" id="t-prod">Products made</button><button role="tab" id="t-fac">Factories</button><button role="tab" id="t-inp">Inputs used</button><button role="tab" id="t-viz">Charts</button><button class="x" id="xl">Download Excel</button></div>
-  <p class="mute" id="xlmsg" role="status"></p>
-  <div id="view"></div>
+  <div id="notes" style="margin-top:22px"></div>
+  <section id="empty" class="card"><h2>Start with your codes</h2><p class="mute">Find who makes a product, how much, and what they buy.</p>
+   <ol><li><b>1</b>Paste HS 2022 or NPCMS codes, or find one by name.</li><li><b>2</b>Press Search.</li><li><b>3</b>Explore products, factories, inputs and charts.</li></ol>
+   <button id="demo">Try a sample: capital goods (93 HS codes)</button></section>
+  <div id="res">
+   <div id="kpi" aria-live="polite"></div>
+   <div class="card">
+    <div class="tabs" role="tablist"><button role="tab" id="t-codes">Codes</button><button role="tab" id="t-prod">Products</button><button role="tab" id="t-fac">Factories</button><button role="tab" id="t-inp">Inputs</button><button role="tab" id="t-viz">Charts</button><button class="x" id="xl">Download Excel</button></div>
+    <div class="panel"><p class="mute" id="xlmsg" role="status"></p><div id="view"></div></div>
+   </div>
+  </div>
  </div>
- <details style="margin-top:22px"><summary><b>How to read these numbers</b></summary>
-  <p class="mute" style="max-width:80ch;margin-top:8px">Codes: HS 2022 becomes HS 2007, then CPC (5 digits), then every NPCMS code under that CPC. The reverse runs the same path backwards. The link is at CPC level, so the results are candidates: untick any NPCMS code you do not want.<br><br>Factories: a factory counts if any line in block J has a selected code. DSL is the survey's dispatch number; ASI does not give factory names.<br><br>Inputs: ASI records inputs for the whole factory, not per product. If a factory also makes other things, their inputs are included. Raise the share of output to focus on specialised factories. Block H is domestic purchases. Block I is what the factory imported directly, so imported goods bought from a trader appear in block H.<br><br>Values: ₹ crore. Made is quantity manufactured; sold is quantity sold. Gross sales include GST and distribution costs; ex-factory value does not, and covers goods made. Average prices are value divided by quantity, so one misreported quantity can distort them. Weighted totals multiply each factory by its ASI multiplier. Factory lists and records are always as reported.<br><br>Saved lists stay in this browser on this computer.</p></details>
+ <details class="help card"><summary>How to read the numbers</summary>
+  <dl>
+   <dt>Codes</dt><dd>HS 2022 → HS 2007 → CPC (5-digit) → NPCMS, and back. Matches are candidates; untick any you don't need.</dd>
+   <dt>Factories</dt><dd>Included if any block J line has a selected code. DSL is the survey ID; ASI gives no names.</dd>
+   <dt>Inputs</dt><dd>Whole-factory, not per product. Raise the output share to focus on specialists.</dd>
+   <dt>Domestic / imported</dt><dd>Block H is bought in India. Block I is imported directly; imports via traders sit in H.</dd>
+   <dt>Values</dt><dd>₹ crore. Gross sales include GST and distribution; ex-factory value does not.</dd>
+   <dt>Prices</dt><dd>Value ÷ quantity. One misreported quantity can skew them.</dd>
+   <dt>Weighting</dt><dd>Weighted totals use the ASI multiplier. Factory lists are as reported.</dd>
+   <dt>Saved lists</dt><dd>Stored in this browser only.</dd>
+  </dl></details>
 </main>
+<footer><div class="w">Source: Annual Survey of Industries 2024-25, MoSPI. Analysis: Foundation for Economic Development.</div></footer>
 <dialog id="dlg" aria-label="Details"><div class="row" style="justify-content:space-between"><h2 id="dt"></h2><button id="dx">Close</button></div><div id="db"></div></dialog>
 
 <script src="engine.js"></script>
@@ -131,7 +160,7 @@ const C={
  inp:[{k:'c',t:'NPCMS',c:'c'},{k:'d',t:'Input',c:'d'},{k:'hss',t:'HS 2022 candidates',c:'hs',html:r=>esc(hsList(r.hs)),txt:r=>r.hs.join(' ')},{k:'n',t:'Factories surveyed',n:1,f:n0.format},{k:'u',t:'Unit'},{k:'dom_q',t:'Domestic quantity',n:1,f:qt},{k:'dom_v',t:'Domestic, ₹ crore',n:1,f:cr},{k:'imp_q',t:'Imported quantity',n:1,f:qt},{k:'imp_v',t:'Imported, ₹ crore',n:1,f:cr},{k:'tot',t:'Total, ₹ crore',n:1,f:cr},{k:'ish',t:'Imported share',n:1,f:pc},{k:'dr',t:'Domestic price, ₹ per unit',n:1,f:rt},{k:'ir',t:'Import price, ₹ per unit',n:1,f:rt}]};
 
 // ---- run
-function count(){if(!E)return;const q=mode==='hs'?E.readHs($('codes').value):E.readNp($('codes').value);$('cnt').textContent=`${n0.format(q.ok.length)} ${mode==='hs'?'HS':'NPCMS'} ${q.ok.length===1?'code':'codes'} recognised${q.bad.length?`, ${q.bad.length} not matched`:''}`}
+function count(){if(!E)return;const q=mode==='hs'?E.readHs($('codes').value):E.readNp($('codes').value);$('cnt').textContent=q.ok.length||q.bad.length?`${n0.format(q.ok.length)} ${mode==='hs'?'HS':'NPCMS'} ${q.ok.length===1?'code':'codes'} recognised${q.bad.length?`, ${q.bad.length} not matched`:''}`:''}
 function read(){count();Q=mode==='hs'?E.readHs($('codes').value):E.readNp($('codes').value);np=mode==='hs'?E.hsToNp(Q.ok):Q.ok;off=new Set([...off].filter(c=>np.includes(c)))}
 function save(){store('asi-state',JSON.stringify(snap()))}
 const snap=()=>({mode,tab,hid,viz,codes:$('codes').value,off:[...off],f:fields.map(i=>$(i).value)});
@@ -139,42 +168,43 @@ function go(fresh){if(fresh)for(const k in T)T[k]={};
   R=E.run({codes:np.filter(c=>!off.has(c)),state:$('state').value,nic:$('nic').value,minShare:+$('share').value,weighted:$('wt').value==='1'});
   for(const x of R.facs)x.nps=x.np.map(c=>c+' '+E.items[E.npIndex.get(c)].d).join('; ');for(const r of R.inputs)r.hss=r.hs[0]||'';
   const k=R.kpi,inp=k.dom+k.imp;
-  $('kpi').innerHTML=[[n0.format(np.length-off.size),'NPCMS codes searched'],[n0.format(k.n),`factories surveyed (about ${n0.format(k.est)} in all)`],['₹'+cr(k.sel)+' cr','output of these products'],['₹'+cr(k.dom)+' cr','domestic inputs'],['₹'+cr(k.imp)+' cr',`imported inputs (${pc(inp?k.imp/inp:0)} of inputs)`]].map(a=>`<div><b>${a[0]}</b><span>${a[1]}</span></div>`).join('');
-  $('notes').innerHTML=Q.bad.length?`<div class="note">${Q.bad.map(b=>`<div><b>${esc(b.code)}</b>: ${esc(b.why)}${b.use.length?'. Now '+b.use.join(' and '):''}</div>`).join('')}${Q.bad.some(b=>b.use.length)?'<button id="fix">Use the HS 2022 codes instead</button>':''}</div>`:'';
+  const empty=!np.length;$('empty').hidden=!empty;$('res').hidden=empty;
+  $('kpi').innerHTML=[[n0.format(np.length-off.size),'NPCMS codes'],[n0.format(k.n),`Factories surveyed (~${n0.format(k.est)} all-India)`],['₹'+cr(k.sel)+' cr','Output of these products'],['₹'+cr(k.dom)+' cr','Domestic inputs'],['₹'+cr(k.imp)+' cr',`Imported inputs (${pc(inp?k.imp/inp:0)})`]].map(a=>`<div><b>${a[0]}</b><span>${a[1]}</span></div>`).join('');
+  $('notes').innerHTML=Q.bad.length?`<div class="note">${Q.bad.map(b=>`<div><b>${esc(b.code)}</b>: ${esc(b.why)}${b.use.length?'. Now '+b.use.join(' and '):''}</div>`).join('')}${Q.bad.some(b=>b.use.length)?'<button id="fix">Use HS 2022 codes</button>':''}</div>`:'';
   if($('fix'))$('fix').onclick=()=>{let t=$('codes').value;const u=[];for(const b of Q.bad)if(b.use.length){t=t.replace(new RegExp('\\b'+b.code.replace(/^0/,'0?')+'\\b','g'),'');u.push(...b.use)}$('codes').value=tidy(t+'\n'+u.join('\n'));search()};
   view();save()}
-function search(){T.codes={};off.clear();read();if(!np.length)tab='codes';go(true)}
+function search(){T.codes={};off.clear();read();go(true)}
 const tidy=t=>t.split(/\r?\n/).map(l=>l.trim()).filter(l=>/[0-9]/.test(l)).join('\n');
-function hint(){$('hint').textContent=mode==='hs'?'One code per line, or paste an Excel column. A note after the code is fine. 6 digits; a lost front zero is put back. 4 digits, such as 8413, brings in the whole heading.':'One code per line, or paste an Excel column. A note after the code is fine. 7 digits; a lost front zero is put back. 5 digits brings in the whole CPC group.';$('m-hs').setAttribute('aria-pressed',mode==='hs');$('m-np').setAttribute('aria-pressed',mode==='np')}
+function hint(){$('hint').textContent=mode==='hs'?'One code per line. 6 digits, or 4 for a whole heading (e.g. 8413). Notes after a code are fine.':'One code per line. 7 digits, or 5 for a whole CPC group. Notes after a code are fine.';$('m-hs').setAttribute('aria-pressed',mode==='hs');$('m-np').setAttribute('aria-pressed',mode==='np')}
 
 function view(){for(const t of['codes','prod','fac','inp','viz'])$('t-'+t).setAttribute('aria-selected',t===tab);const v=$('view');v.textContent='';({codes:vCodes,prod:vProd,fac:vFac,inp:vInp,viz:vViz})[tab](v)}
 const item=c=>E.items[E.npIndex.get(c)];
 const conv=()=>mode==='hs'?Q.ok.map(h=>{const r=E.hs22.get(h),c=E.hsToCpc(h);return{h,d:r.d,o:r.o,cpc:c.join(', '),np:c.flatMap(x=>E.cpcNp.get(x)||[]).join(', ')}}):Q.ok.map(c=>{const p=item(c);return{c,d:p.d,cpc:p.cpc,o:E.cpcToHs07(p.cpc).join(', '),h:E.cpcToHs22(p.cpc).join(', ')}});
 const hsOut=()=>E.npToHs(np.filter(c=>!off.has(c))).map(h=>({h,d:E.hs22.get(h).d,given:mode==='hs'?(Q.ok.includes(h)?'Yes':'No'):''}));
 function vCodes(v){
-  if(!np.length){sec(v,'No codes yet','Paste HS or NPCMS codes above and press Find, or look up a code by name.');return}
+  if(!np.length){sec(v,'No codes yet','Paste codes above and press Search.');return}
   const cnt=new Map(R.products.map(p=>[p.c,p.n]));
-  if(mode==='hs'){const z=sec(v,'Your HS codes','How each code was converted.');const drop=table('mine',[{k:'h',t:'HS 2022',c:'c'},{k:'d',t:'Description',c:'d'},{k:'o',t:'HS 2007',c:'c'},{k:'cpc',t:'CPC'},{k:'k',t:'NPCMS codes',n:1},{k:'x',t:'',nosort:1,html:r=>`<button class="rm" data-rm="${r.h}">Remove</button>`,txt:()=>''}],conv().map(r=>({...r,k:r.np?r.np.split(', ').length:0})),{sort:'h',desc:false,page:25});
+  if(mode==='hs'){const z=sec(v,'Your HS codes','HS 2022 → HS 2007 → CPC → NPCMS');const drop=table('mine',[{k:'h',t:'HS 2022',c:'c'},{k:'d',t:'Description',c:'d'},{k:'o',t:'HS 2007',c:'c'},{k:'cpc',t:'CPC'},{k:'k',t:'NPCMS codes',n:1},{k:'x',t:'',nosort:1,html:r=>`<button class="rm" data-rm="${r.h}">Remove</button>`,txt:()=>''}],conv().map(r=>({...r,k:r.np?r.np.split(', ').length:0})),{sort:'h',desc:false,page:25});
     drop.addEventListener('click',e=>{const h=e.target.dataset.rm;if(h){$('codes').value=Q.ok.filter(x=>x!==h).join('\n');search()}});z.append(drop)}
-  const a=sec(v,mode==='hs'?'NPCMS codes for your HS codes':'Your NPCMS codes','Untick a code to leave it out of every table.');
-  const br=document.createElement('div');br.className='row';br.innerHTML='<button>Tick all</button><button>Untick all</button><button>Copy NPCMS codes</button>';a.append(br);
+  const a=sec(v,mode==='hs'?'Matched NPCMS codes':'Your NPCMS codes','Untick to exclude from all results.');
+  const br=document.createElement('div');br.className='row';br.innerHTML='<button>Select all</button><button>Clear all</button><button>Copy NPCMS codes</button>';a.append(br);
   const b=br.children;b[0].onclick=()=>{off.clear();go()};b[1].onclick=()=>{off=new Set(np);go()};b[2].onclick=e=>copy(np.filter(c=>!off.has(c)),e.target);
   const src=new Map();if(mode==='hs')for(const h of Q.ok)for(const c of E.hsToCpc(h)){if(!src.has(c))src.set(c,[]);src.get(c).push(h)}
   const rows=np.map(c=>({on:off.has(c)?0:1,c,d:item(c).d,u:item(c).u,cpc:item(c).cpc+' '+E.cpcName.get(item(c).cpc),from:(mode==='hs'?src.get(item(c).cpc):E.cpcToHs22(item(c).cpc)).join(', '),n:cnt.get(c)||0}));
-  const t=table('codes',[{k:'on',t:'Use',html:r=>`<input type="checkbox" data-c="${r.c}" aria-label="Use ${r.c}" ${r.on?'checked':''}>`,txt:()=>''},{k:'c',t:'NPCMS',c:'c'},{k:'d',t:'Description',c:'d'},{k:'u',t:'Unit'},{k:'cpc',t:'CPC group',c:'d'},{k:'from',t:mode==='hs'?'From your HS codes':'HS 2022 candidates',c:'hs'},{k:'n',t:'Factories making it',n:1,f:n0.format}],rows,{sort:'c',desc:false});
+  const t=table('codes',[{k:'on',t:'Use',html:r=>`<input type="checkbox" data-c="${r.c}" aria-label="Use ${r.c}" ${r.on?'checked':''}>`,txt:()=>''},{k:'c',t:'NPCMS',c:'c'},{k:'d',t:'Description',c:'d'},{k:'u',t:'Unit'},{k:'cpc',t:'CPC group',c:'d'},{k:'from',t:mode==='hs'?'From HS':'HS 2022 candidates',c:'hs'},{k:'n',t:'Factories',n:1,f:n0.format}],rows,{sort:'c',desc:false});
   t.addEventListener('change',e=>{const c=e.target.dataset.c;if(c){e.target.checked?off.delete(c):off.add(c);go()}});a.append(t);
-  const o=hsOut(),h=sec(v,mode==='hs'?'All HS 2022 codes linked to these NPCMS codes':'HS 2022 codes for these NPCMS codes',mode==='hs'?'More than you entered, because one NPCMS group can cover several HS codes.':'One NPCMS group can cover several HS codes, so check the descriptions.');
+  const o=hsOut(),h=sec(v,'Linked HS 2022 codes','One NPCMS group can span several HS codes. Check descriptions.');
   const hb=document.createElement('div');hb.className='row';hb.innerHTML='<button>Copy HS codes</button>';h.append(hb);hb.firstChild.onclick=e=>copy(o.map(x=>x.h),e.target);
-  h.append(table('hsout',[{k:'h',t:'HS 2022',c:'c'},{k:'d',t:'Description',c:'d'},...(mode==='hs'?[{k:'given',t:'In your list'}]:[])],o,{sort:'h',desc:false,page:50}));
+  h.append(table('hsout',[{k:'h',t:'HS 2022',c:'c'},{k:'d',t:'Description',c:'d'},...(mode==='hs'?[{k:'given',t:'Entered'}]:[])],o,{sort:'h',desc:false,page:50}));
 }
-function vProd(v){const a=sec(v,'What these factories make and sell','Block J. Select a product to see its factories.');a.append(table('prod',C.prod,R.products,{sort:'ex',click:showProd}))}
+function vProd(v){const a=sec(v,'Products made','Block J. Click a row for its factories.');a.append(table('prod',C.prod,R.products,{sort:'ex',click:showProd}))}
 const showProd=r=>open_(r.c+' '+r.d,d=>d.append(table('mk',[{k:'dsl',t:'DSL',c:'c'},{k:'state',t:'State'},{k:'nic',t:'NIC'},{k:'qm',t:`Made (${esc(r.u)})`,n:1,f:qt},{k:'qs',t:`Sold (${esc(r.u)})`,n:1,f:qt},{k:'gs',t:'Gross sales, ₹ crore',n:1,f:cr},{k:'ex',t:'Ex-factory value, ₹ crore',n:1,f:cr},{k:'r',t:'Price, ₹ per unit',n:1,f:rt}],E.makers(r.c,R.facs),{sort:'ex',click:fact})));
-function vFac(v){const a=sec(v,'Factories that make these products','As reported, not weighted. Select a factory for its full record.');const f=document.createElement('div');f.className='row';f.innerHTML='<input id="dsl" inputmode="numeric" placeholder="Open any DSL" aria-label="DSL number"><button>Open factory</button><span class="mute" role="status"></span>';a.append(f);
-  const op=()=>{const i=E.dslIndex.get(f.children[0].value.trim());if(i==null)f.children[2].textContent='No factory with that DSL in ASI 2024-25.';else{f.children[2].textContent='';fact({f:i})}};f.children[1].onclick=op;f.children[0].onkeydown=e=>{if(e.key==='Enter')op()};
+function vFac(v){const a=sec(v,'Factories','As reported, unweighted. Click a row for the full record.');const f=document.createElement('div');f.className='row';f.innerHTML='<input id="dsl" inputmode="numeric" placeholder="Any DSL number" aria-label="DSL number"><button>Open</button><span class="mute" role="status"></span>';a.append(f);
+  const op=()=>{const i=E.dslIndex.get(f.children[0].value.trim());if(i==null)f.children[2].textContent='DSL not found.';else{f.children[2].textContent='';fact({f:i})}};f.children[1].onclick=op;f.children[0].onkeydown=e=>{if(e.key==='Enter')op()};
   a.append(table('fac',C.fac,R.facs,{sort:'sel',click:fact}))}
 const inpRows=()=>R.inputs.filter(r=>(opt.special||!r.special)&&(opt.src==='all'||(opt.src==='dom'?r.nd:r.ni)));
-function vInp(v){const k=R.kpi,a=sec(v,'What these factories buy',`Blocks H and I. ${k.tot?`The selected products are ${pc(k.sel/k.tot)} of these factories’ output; inputs are for the whole factory. `:''}Select an input to see who uses it.`);
-  const f=document.createElement('div');f.className='row';f.innerHTML=`<select aria-label="Source"><option value="all">Domestic and imported</option><option value="dom">Bought in India (block H)</option><option value="imp">Imported directly (block I)</option></select><label class="row" style="font-weight:400;gap:6px"><input type="checkbox" style="width:20px;height:20px;min-height:0;margin:0" ${opt.special?'checked':''}>Show fuel, power, packing and other items without a product code</label><button>Convert these inputs to HS codes</button>`;
+function vInp(v){const k=R.kpi,a=sec(v,'Inputs used',`Blocks H and I. Whole-factory inputs${k.tot?`; selected products are ${pc(k.sel/k.tot)} of output`:''}. Click a row for its users.`);
+  const f=document.createElement('div');f.className='row';f.innerHTML=`<select aria-label="Source"><option value="all">All sources</option><option value="dom">Domestic (block H)</option><option value="imp">Imported (block I)</option></select><label class="row" style="font-weight:400;gap:6px"><input type="checkbox" style="width:20px;height:20px;min-height:0;margin:0" ${opt.special?'checked':''}>Include fuel, power and packing</label><button>Inputs as HS codes</button>`;
   f.children[0].value=opt.src;f.children[0].onchange=e=>{opt.src=e.target.value;view()};f.querySelector('input').onchange=e=>{opt.special=e.target.checked;view()};
   f.children[2].onclick=()=>open_('HS 2022 codes for these inputs',d=>{const rs=inpRows().filter(r=>!r.special),m=new Map();for(const r of rs)for(const h of r.hs){if(!m.has(h))m.set(h,[]);m.get(h).push(r.c)}const o=[...m].map(([h,c])=>({h,d:E.hs22.get(h).d,c:c.join(', ')}));const b=document.createElement('div');b.className='row';b.innerHTML='<button>Copy HS codes</button><button>Copy NPCMS codes</button>';b.children[0].onclick=e=>copy(o.map(x=>x.h).sort(),e.target);b.children[1].onclick=e=>copy(rs.map(r=>r.c).sort(),e.target);d.append(b);d.append(table('ihs',[{k:'h',t:'HS 2022',c:'c'},{k:'d',t:'Description',c:'d'},{k:'c',t:'From input NPCMS',c:'d'}],o,{sort:'h',desc:false}))});
   a.append(f);a.append(table('inp',C.inp,inpRows(),{sort:'tot',click:showInp}))}
@@ -189,7 +219,7 @@ async function saveFile(filename,data){if(dl)await dl.save({filename,data});else
 function chart(el,{title,sub,legend,rows,make,head,pts}){
   const d=document.createElement('div');d.className='ch';d.innerHTML=`<div class="row"><h3></h3><span class="row"><button>Copy data</button><button>Save image</button></span></div><p class="mute"></p>${legend?'<div class="lg"><span><i style="background:var(--s1)"></i>Domestic</span><span><i style="background:var(--s2)"></i>Imported</span></div>':''}<svg role="group"></svg>`;
   d.querySelector('h3').textContent=title;d.querySelector('p').textContent=sub;el.append(d);const g=d.querySelector('svg'),[b1,b2]=d.querySelectorAll('button');
-  if(!rows.length){g.remove();b1.remove();b2.remove();d.insertAdjacentHTML('beforeend','<p>Nothing to show for this search.</p>');return}
+  if(!rows.length){g.remove();b1.remove();b2.remove();d.insertAdjacentHTML('beforeend','<p>Nothing to show.</p>');return}
   let m;const draw=()=>{if(!g.isConnected){watch.delete(draw);return}const W=g.clientWidth;if(!W)return;m=make(W);g.setAttribute('viewBox',`0 0 ${W} ${m.H}`);g.style.height=m.H+'px';g.innerHTML=m.s};draw();watch.add(draw);
   const at=e=>{const n=e.target.closest('g[data-i]');return n&&rows[n.dataset.i]};
   g.onpointermove=e=>{if(pts){const r=g.getBoundingClientRect(),n=pts.length,i=Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left-m.l)/(r.width-m.l-m.r)*(n-1))));g.querySelector('.cross').setAttribute('d',`M${m.l+(n>1?i/(n-1):1)*(r.width-m.l-m.r)} 12V${m.H-40}`);showTip(e,`Largest ${n0.format(i+1)} factories\n${pc(pts[i])} of output`);return}const r=at(e);r?showTip(e,r.tip):tip.hidden=true};
@@ -219,8 +249,8 @@ function series(g,m,top){
   return L.filter(o=>o.t>0).sort((a,b)=>b.t-a.t).slice(0,top)}
 const totalsNote=()=>($('wt').value==='1'?'Weighted estimate':'Surveyed factories only')+($('state').value?', '+STATES[$('state').value]:'');
 function vViz(v){
-  const a=sec(v,'Build a chart','Choose what to show and how to group it. Select a bar to open or filter it.');
-  if(!R.facs.length){a.insertAdjacentHTML('beforeend','<p>No factories match this search.</p>');return}
+  const a=sec(v,'Build a chart','Click a bar to open or filter.');
+  if(!R.facs.length){a.insertAdjacentHTML('beforeend','<p>No matching factories.</p>');return}
   if(!GROUP[viz.g][1].includes(viz.m))viz.m=GROUP[viz.g][1][0];
   const o=(l,x)=>l.map(([k,t])=>`<option value="${k}" ${k===x?'selected':''}>${t}</option>`).join('');
   a.insertAdjacentHTML('beforeend',`<div class="pickr"><label>Group by<select id="vg">${o(Object.entries(GROUP).map(([k,g])=>[k,g[0]]),viz.g)}</select></label><label>Show<select id="vm">${o(GROUP[viz.g][1].map(k=>[k,MEAS[k][0]]),viz.m)}</select></label><label>Bars<select id="vn">${o([['10','Top 10'],['20','Top 20'],['40','Top 40']],viz.n)}</select></label></div>`);
@@ -259,17 +289,18 @@ function book(){const X=XLSX,b=X.utils.book_new(),c=v=>v/1e7,put=(n,h,r)=>{const
   const want=new Set(np.filter(x=>!off.has(x))),jl=[],il=[];for(const x of R.facs){const f=E.factory(x.f);for(const l of f.J)jl.push([f.dsl,f.state,l.c,l.d,want.has(l.c)?'Yes':'No',l.u,l.qm,l.qs,c(l.gs),c(l.ex),f.w]);for(const[s,B]of[['Domestic',f.H],['Imported',f.I]])for(const l of B)il.push([f.dsl,f.state,s,l.c,l.d,l.u,l.q,c(l.v),l.q&&l.v?l.v/l.q:null,f.w])}
   put('Factory products',['DSL','State','NPCMS','Product','Selected','Unit','Quantity made','Quantity sold','Gross sales ₹ cr','Ex-factory ₹ cr','Multiplier'],jl);put('Factory inputs',['DSL','State','Source','NPCMS','Input','Unit','Quantity','Value ₹ cr','₹ per unit','Multiplier'],il.slice(0,1048000));
   return new Blob([X.write(b,{type:'array',bookType:'xlsx',compression:true})])}
-$('xl').onclick=async()=>{const m=$('xlmsg');m.textContent='Preparing the file';try{await lib();await new Promise(r=>setTimeout(r,30));await saveFile('ASI_Assistant_'+(mode==='hs'?'HS':'NPCMS')+'_search.xlsx',book());m.textContent='File ready.'}catch(e){m.textContent=e.code==='declined'?'Download cancelled.':'Download did not work: '+(e.message||e.code)}};
+$('xl').onclick=async()=>{const m=$('xlmsg');m.textContent='Preparing file';try{await lib();await new Promise(r=>setTimeout(r,30));await saveFile('ASI_Assistant_'+(mode==='hs'?'HS':'NPCMS')+'_search.xlsx',book());m.textContent='Downloaded.'}catch(e){m.textContent=e.code==='declined'?'Download cancelled.':'Download failed: '+(e.message||e.code)}};
 
 // ---- controls
 for(const t of['codes','prod','fac','inp','viz'])$('t-'+t).onclick=()=>{tab=t;view();save()};
 const setMode=m=>{if(m===mode)return;mode=m;$('codes').value='';hint();$('hits').hidden=true;$('q').value='';$('codes').focus()};
 $('m-hs').onclick=()=>setMode('hs');$('m-np').onclick=()=>setMode('np');$('go').onclick=search;
 $('codes').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))search()};
-$('clr').onclick=()=>{$('codes').value='';search();$('codes').focus()};
+$('clr').onclick=()=>{$('codes').value='';$('lists').value='';$('kform').hidden=true;search();$('codes').focus()};
 const getLists=()=>{try{return JSON.parse(store('asi-lists'))||{}}catch{return{}}};
-function drawLists(cur=''){const l=getLists();$('lists').innerHTML='<option value="">Open a list</option><option value="*">Capital goods (93 HS codes)</option>'+Object.keys(l).sort().map(k=>`<option value="${esc('='+k)}">${esc(k)}</option>`).join('');$('lists').value=cur}
+function drawLists(cur=''){const l=getLists();$('lists').innerHTML='<option value="">Saved lists</option><option value="*">Sample: capital goods (93 HS)</option>'+Object.keys(l).sort().map(k=>`<option value="${esc('='+k)}">${esc(k)}</option>`).join('');$('lists').value=cur}
 $('lists').onchange=()=>{const k=$('lists').value;if(!k)return;const l=k==='*'?{mode:'hs',codes:E.capital.join('\n')}:getLists()[k.slice(1)];mode=l.mode;hint();$('codes').value=l.codes;$('kform').hidden=true;search()};
+$('demo').onclick=()=>{$('lists').value='*';$('lists').onchange()};
 $('keep').onclick=()=>{const k=$('lists').value;$('kname').value=k[0]==='='?k.slice(1):'';$('kdel').hidden=k[0]!=='=';$('kform').hidden=!$('kform').hidden;if(!$('kform').hidden)$('kname').focus()};
 $('kform').onsubmit=e=>{e.preventDefault();const k=$('kname').value.trim();if(!k)return;const l=getLists();l[k]={mode,codes:$('codes').value};store('asi-lists',JSON.stringify(l));const ok=!!getLists()[k];drawLists(ok?'='+k:'');$('kform').hidden=true;$('cnt').textContent=ok?`Saved as ${k}`:'This browser did not allow saving'};
 $('kdel').onclick=()=>{const l=getLists();delete l[$('lists').value.slice(1)];store('asi-lists',JSON.stringify(l));drawLists();$('kform').hidden=true;$('cnt').textContent='List deleted'};
@@ -285,13 +316,13 @@ addEventListener('claude:export',e=>{const m={prod:[C.prod,R.products],fac:[C.fa
 const FILES=[['codes','code lists'],['factories','factory list'],['blockJ','products (block J)'],['blockH','domestic inputs (block H)'],['blockI','imported inputs (block I)']];
 const js=u=>new Promise((y,n)=>{const s=document.createElement('script');s.src=u;s.onload=y;s.onerror=()=>n(Error(u));document.head.append(s)});
 async function unpack(s){const b=Uint8Array.from(atob(s),c=>c.charCodeAt(0));return JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
-async function start(saved){hint();drawLists();try{const raw={};let i=0;for(const[f,t]of FILES){$('wait').textContent=`Loading ${t}: file ${++i} of ${FILES.length}`;await js('data/'+f+'.js');raw[f]=await unpack(ASI[f]);delete ASI[f]}
+async function start(saved){hint();drawLists();try{const raw={};let i=0;for(const[f,t]of FILES){$('wait').textContent=`Loading ${t} (${++i} of ${FILES.length})`;await js('data/'+f+'.js');raw[f]=await unpack(ASI[f]);delete ASI[f]}
   E=createEngine(raw);
   for(const s of E.states)$('state').add(new Option(STATES[s]||s,s));for(const k of [...new Set(E.F.nic.map(x=>x.slice(0,2)))].sort())$('nic').add(new Option(k+(NIC[k]?' '+NIC[k]:''),k));
-  let s=saved;if(!s||!s.f)try{s=JSON.parse(store('asi-state'))}catch{}
-  if(s&&s.f){mode=s.mode;tab=s.tab;hid=s.hid||{};Object.assign(viz,s.viz);$('codes').value=/\n/.test(s.codes)?s.codes:s.codes.trim().split(/\s+/).join('\n');fields.forEach((x,j)=>{if(s.f[j]!=null)$(x).value=s.f[j]});off=new Set(s.off)}else $('codes').value=E.capital.join('\n');
+  let s=saved;if(!s||!s.f)try{const p=JSON.parse(store('asi-state'));if(p){hid=p.hid||{};Object.assign(viz,p.viz||{})}}catch{}
+  if(s&&s.f){mode=s.mode;tab=s.tab;hid=s.hid||{};Object.assign(viz,s.viz);$('codes').value=/\n/.test(s.codes)?s.codes:s.codes.trim().split(/\s+/).join('\n');fields.forEach((x,j)=>{if(s.f[j]!=null)$(x).value=s.f[j]});off=new Set(s.off)}else $('codes').value='';
   hint();read();$('wait').hidden=true;$('out').hidden=false;go(true)}
-  catch(e){$('wait').textContent='The data did not load. Reload the page to try again. ('+e.message+')'}}
+  catch(e){$('wait').textContent='Data failed to load. Reload the page. ('+e.message+')'}}
 window.claude?.hot?.snapshot(()=>E?snap():{});
 if(window.claude?.use)claude.use('downloads').then(d=>{dl=d});
 window.claude?.hot?.ready?claude.hot.ready(start):start(window.claude?.hot?.data);

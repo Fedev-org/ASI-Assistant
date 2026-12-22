@@ -1,5 +1,5 @@
-// Charts drawn as SVG. Colours are page tokens, so they follow light and dark; saved images always use the light set.
-const LIGHT={'--ink':'#1b1d1f','--mute':'#5c6166','--line':'#d9dbdd','--s1':'#2f6296','--s2':'#009f75','--bg':'#ffffff'};
+// Charts drawn as SVG with the page's colour tokens (FED Indigo and Ming). Saved images use the same values.
+const LIGHT={'--ink':'#1a1a1a','--mute':'#4a4a4a','--line':'#e1e6ec','--s1':'#133e68','--s2':'#009f75','--bg':'#ffffff'};
 const FONT='Arial,Helvetica,sans-serif';
 const xesc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const meas=document.createElement('canvas').getContext('2d');
