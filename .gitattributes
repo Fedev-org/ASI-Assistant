@@ -1,0 +1,7 @@
+* text=auto
+*.zip binary
+*.xlsx binary
+*.pdf binary
+*.png binary
+data/*.js -diff
+vendor/*.js -diff

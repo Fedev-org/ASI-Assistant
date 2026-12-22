@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>ASI Assistant</title>
+<meta name="claude:search" content="ASI Assistant is a lookup tool for the Annual Survey of Industries 2024-25. Paste HS 2022 or NPCMS codes to convert between them, then see which factories make those products, how much they make and sell, and which domestic and imported inputs they use. Tables, a chart builder, saved code lists, factory records and Excel download, in a plain neutral layout. Also: HS to NPCMS converter, ASI block J, H and I explorer.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17191c);--panel:light-dark(#f7f7f8,#1f2226);--ink:light-dark(#1b1d1f,#eceef0);--mute:light-dark(#5c6166,#a9b0b7);--line:light-dark(#d9dbdd,#3a3f45);--edge:light-dark(#a9adb1,#5b626a);--head:var(--ink);--acc:light-dark(#133e68,#a9c8e8);--s1:light-dark(#2f6296,#4a8ad4);--s2:light-dark(#009f75,#1f9e78);--wash:light-dark(#eceef0,#2a2e33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Arial,Helvetica,sans-serif;overflow-x:clip}
+.w{max-width:1320px;margin:auto;padding-inline:max(16px,2.5vw)}
+h1,h2,h3,p{margin:0}h2{font-size:24px;line-height:1.2;color:var(--head)}h3{font-size:18px;color:var(--head)}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--edge);border-radius:2px;min-height:44px;padding:8px 12px}
+button{cursor:pointer;font-weight:700;color:var(--head)}button:hover{background:var(--wash)}
+button.go{background:light-dark(#133e68,#d6e4f2);border-color:transparent;color:light-dark(#fff,#111)}button.go:hover{background:light-dark(#0b2a48,#fff)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:1px}[hidden]{display:none!important}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.mute{color:var(--mute);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{border-bottom:1px solid var(--line)}header .w{display:flex;gap:16px;align-items:center;justify-content:space-between;padding-block:14px}header h1{font-size:clamp(21px,2.6vw,26px);line-height:1.15}header p{color:var(--mute);font-size:14px;margin-top:3px}header img{width:140px;height:auto;flex:none;background:#fff;padding:4px}
+@media(max-width:520px){header img{width:100px}}
+</style>
+<header><div class="w"><div><h1>ASI Assistant</h1><p>Annual Survey of Industries 2024-25, blocks J, H and I</p></div><img src="logo-dark-text.png" alt="Foundation for Economic Development"></div></header>
+
+<style>
+#ask{background:var(--panel);border-bottom:1px solid var(--line)}#ask .w{padding-block:18px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px}
+.seg{display:flex}.seg button{flex:1;border-radius:0}.seg button+button{border-left:0}.seg button{font-weight:400}.seg [aria-pressed=true]{background:var(--wash);font-weight:700;box-shadow:inset 0 -3px var(--acc)}
+textarea{width:100%;height:196px;min-height:118px;line-height:1.6;font-variant-numeric:tabular-nums;resize:vertical;margin-block:10px;display:block}
+label{display:block;font-size:14px;font-weight:700;color:var(--head)}label select,label input{display:block;width:100%;margin-top:4px;font-weight:400;color:var(--ink)}
+.fil{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pick{position:relative}#hits{position:absolute;z-index:5;left:0;right:0;top:100%;background:var(--bg);border:1px solid var(--line);max-height:320px;overflow:auto}#hits button{display:block;width:100%;text-align:start;border:0;border-bottom:1px solid var(--line);font-weight:400;font-size:14px}
+@media(max-width:820px){#ask .w{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="ask"><div class="w">
+ <div>
+  <div class="seg" role="group" aria-label="Type of code"><button id="m-hs" aria-pressed="true">I have HS 2022 codes</button><button id="m-np" aria-pressed="false">I have NPCMS codes</button></div>
+  <textarea id="codes" aria-label="Codes" spellcheck="false"></textarea>
+  <div class="row"><button class="go" id="go">Find</button><button id="clr">Clear</button><select id="lists" aria-label="Open a list"></select><button id="keep">Save list</button></div>
+  <form class="row" id="kform" hidden style="margin-top:10px"><input id="kname" aria-label="Name for this list" placeholder="Name for this list" maxlength="40"><button>Save</button><button type="button" id="kdel">Delete this list</button></form>
+  <p class="mute" id="cnt" role="status" style="margin-top:8px"></p><p class="mute" id="hint" ></p>
+ </div>
+ <div>
+  <div class="pick"><label>Look up a code by name<input id="q" type="search" autocomplete="off" placeholder="For example: centrifugal pump"></label><div id="hits" hidden></div></div>
+  <div class="fil" style="margin-top:12px">
+   <label>State<select id="state"><option value="">All states</option></select></label>
+   <label>Industry (NIC)<select id="nic"><option value="">All industries</option></select></label>
+   <label>These products must be<select id="share"><option value="0">Any share of factory output</option><option value=".25">At least 25% of output</option><option value=".5">At least 50% of output</option><option value=".75">At least 75% of output</option><option value=".9">At least 90% of output</option></select></label>
+   <label>Totals show<select id="wt"><option value="1">All-India estimate (weighted)</option><option value="0">Surveyed factories only</option></select></label>
+  </div>
+ </div>
+</div></section>
+
+<style>
+#kpi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-block:1px solid var(--line);margin-block:18px}
+#kpi div{padding:12px 14px;border-left:1px solid var(--line)}#kpi div:first-child{border-left:0;padding-left:0}#kpi b{display:block;font-size:clamp(21px,2.4vw,30px);line-height:1.15;color:var(--head)}#kpi span{font-size:14px;color:var(--mute)}
+.note{background:var(--panel);border:1px solid var(--line);padding:10px 14px;margin-bottom:12px;font-size:15px}.note button{min-height:36px;padding:4px 10px;margin-top:8px}
+.tabs{display:flex;border-bottom:1px solid var(--edge);overflow-x:auto}.tabs button{flex:none;border:0;border-radius:0;background:none}.tabs button{font-weight:400}.tabs [aria-selected=true]{font-weight:700;box-shadow:inset 0 -3px var(--acc)}
+.tabs .x{margin-left:auto;text-decoration:underline}
+.sec{padding-block:16px}.sec>.row{margin-block:10px}.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}th{background:var(--panel);border-bottom:1px solid var(--edge);text-align:start;vertical-align:bottom;padding:0}th button,th span{display:block;width:100%;background:none;border:0;color:var(--ink);font-size:13px;text-align:inherit;padding:8px;min-height:40px;line-height:1.25}th button:hover{background:var(--wash)}
+th.n button{min-width:84px}.sec table{margin-top:6px}td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}.n{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.d{min-width:190px}td.c{white-space:nowrap}td.hs{min-width:130px}tr.go:hover td{background:var(--wash);cursor:pointer}td button{min-height:0;padding:0;border:0;background:none;color:var(--acc);text-decoration:underline;text-align:start}td button.rm{color:var(--mute);font-weight:400}
+td input{min-height:0;width:20px;height:20px}
+@media(max-width:820px){#kpi{grid-template-columns:1fr 1fr}#kpi div{padding-left:0;border-left:0}}
+dialog{width:min(1080px,94vw);max-height:90vh;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:18px;overflow:auto}dialog::backdrop{background:#0009}dialog .sec{padding-block:10px}
+#wait{padding-block:40px;font-size:18px}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--edge);padding:8px 10px;font-size:14px;max-width:300px;white-space:pre-line}
+.ch{border-top:1px solid var(--line);padding-block:16px}.ch svg{display:block;width:100%;font-family:Arial,Helvetica,sans-serif;margin-top:10px}.ch .row{justify-content:space-between}.ch .row button{font-weight:400;min-height:36px;padding:4px 10px;font-size:14px}.hit{cursor:pointer}.ch g[data-i]:hover rect,.ch g.hit:focus rect{fill:var(--wash)}
+.lg{display:flex;gap:16px;font-size:14px;margin-top:6px}.lg i{display:inline-block;width:12px;height:12px;margin-right:6px}.two{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:0 36px}.pickr{display:grid;grid-template-columns:2fr 2fr 1fr;gap:12px;margin-block:12px}
+.cols{position:relative}.cols summary{cursor:pointer;border:1px solid var(--edge);padding:9px 12px;list-style:none}.cols div{position:absolute;z-index:6;background:var(--bg);border:1px solid var(--edge);padding:8px 14px;width:270px;max-height:340px;overflow:auto}.cols label{display:flex;gap:8px;align-items:center;font-weight:400;padding:5px 0;color:var(--ink)}.cols input{width:18px;height:18px;min-height:0;margin:0}
+@media(max-width:820px){.two,.pickr{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div id="tip" hidden></div>
+<main class="w" style="padding-bottom:40px">
+ <p id="wait" role="status">Loading the survey data</p>
+ <div id="out" hidden>
+  <div id="kpi" aria-live="polite"></div><div id="notes"></div>
+  <div class="tabs" role="tablist"><button role="tab" id="t-codes">Code match</button><button role="tab" id="t-prod">Products made</button><button role="tab" id="t-fac">Factories</button><button role="tab" id="t-inp">Inputs used</button><button role="tab" id="t-viz">Charts</button><button class="x" id="xl">Download Excel</button></div>
+  <p class="mute" id="xlmsg" role="status"></p>
+  <div id="view"></div>
+ </div>
+ <details style="margin-top:22px"><summary><b>How to read these numbers</b></summary>
+  <p class="mute" style="max-width:80ch;margin-top:8px">Codes: HS 2022 becomes HS 2007, then CPC (5 digits), then every NPCMS code under that CPC. The reverse runs the same path backwards. The link is at CPC level, so the results are candidates: untick any NPCMS code you do not want.<br><br>Factories: a factory counts if any line in block J has a selected code. DSL is the survey's dispatch number; ASI does not give factory names.<br><br>Inputs: ASI records inputs for the whole factory, not per product. If a factory also makes other things, their inputs are included. Raise the share of output to focus on specialised factories. Block H is domestic purchases. Block I is what the factory imported directly, so imported goods bought from a trader appear in block H.<br><br>Values: ₹ crore. Made is quantity manufactured; sold is quantity sold. Gross sales include GST and distribution costs; ex-factory value does not, and covers goods made. Average prices are value divided by quantity, so one misreported quantity can distort them. Weighted totals multiply each factory by its ASI multiplier. Factory lists and records are always as reported.<br><br>Saved lists stay in this browser on this computer.</p></details>
+</main>
+<dialog id="dlg" aria-label="Details"><div class="row" style="justify-content:space-between"><h2 id="dt"></h2><button id="dx">Close</button></div><div id="db"></div></dialog>
+
+<script src="engine.js"></script>
+<script src="charts.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const NIC={10:'Food products',11:'Beverages',12:'Tobacco',13:'Textiles',14:'Apparel',15:'Leather and footwear',16:'Wood products',17:'Paper',18:'Printing',19:'Coke and petroleum',20:'Chemicals',21:'Pharmaceuticals',22:'Rubber and plastics',23:'Non-metallic minerals',24:'Basic metals',25:'Fabricated metal products',26:'Computer, electronic and optical',27:'Electrical equipment',28:'Machinery and equipment',29:'Motor vehicles',30:'Other transport equipment',31:'Furniture',32:'Other manufacturing',33:'Repair and installation'};
+const nf=(d)=>new Intl.NumberFormat('en-IN',{maximumFractionDigits:d,minimumFractionDigits:0});
+const n0=nf(0),n1=nf(1),n2=nf(2),n4=nf(4);
+const cr=v=>{v/=1e7;return v===0?'0':v>=1000?n0.format(v):v>=1?n1.format(v):n4.format(v)},qt=v=>v>=100?n0.format(v):n2.format(v),rt=v=>v==null?'':v>=1000?n0.format(v):n2.format(v),pc=v=>v==null?'':n1.format(v*100)+'%';
+let E,mode='hs',tab='prod',R,Q={ok:[],bad:[]},off=new Set(),np=[],dl=null,opt={src:'all',special:false},hid={},viz={m:'sel',g:'product',n:'10'};
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch{}};
+const fields=['state','nic','share','wt'];
+
+// ---- table: sort, search, pages
+const T={};
+function table(id,cols,rows,{click,find=true,sort,desc=true,page=100}={}){
+  const s=T[id]=Object.assign({k:sort,desc,q:'',p:0},T[id]&&T[id].keep?T[id]:{});s.keep=1;
+  const all=cols,box=document.createElement('div'),h=hid[id]=hid[id]||[];cols=all.filter((c,j)=>!j||!h.includes(c.k));
+  box.innerHTML=(find&&(rows.length>12||all.length>6)?`<div class="row"><input type="search" aria-label="Search this table" placeholder="Search this table" value="${esc(s.q)}">${all.length>6?`<details class="cols"><summary>Choose columns</summary><div>${all.slice(1).map(c=>`<label><input type="checkbox" data-col="${c.k}" ${h.includes(c.k)?'':'checked'}>${c.t}</label>`).join('')}</div></details>`:''}</div>`:'')+'<div class="scroll"><table><thead></thead><tbody></tbody></table></div><div class="row pg" style="margin-top:8px"></div>';
+  const hay=rows.map(r=>all.map(c=>c.txt?c.txt(r):r[c.k]).join(' ').toLowerCase());
+  const draw=()=>{
+    let ix=rows.map((_,i)=>i);const w=s.q.toLowerCase().split(/\s+/).filter(Boolean);if(w.length)ix=ix.filter(i=>w.every(x=>hay[i].includes(x)));
+    const c=cols.find(c=>c.k===s.k);if(c)ix.sort((a,b)=>{const x=rows[a][c.k],y=rows[b][c.k];const e=x==null||y==null?(x==null)-(y==null):(typeof x==='number'?x-y:String(x).localeCompare(String(y)))*(s.desc?-1:1);return e||a-b});
+    const pages=Math.max(1,Math.ceil(ix.length/page));s.p=Math.min(s.p,pages-1);
+    box.querySelector('thead').innerHTML='<tr>'+cols.map(c=>`<th class="${c.n?'n':''}" style="white-space:normal" ${c.k===s.k?`aria-sort="${s.desc?'descending':'ascending'}"`:''}>${c.nosort?`<span>${c.t}</span>`:`<button data-k="${c.k}">${c.t}${c.k===s.k?(s.desc?' ↓':' ↑'):''}</button>`}</th>`).join('')+'</tr>';
+    box.querySelector('tbody').innerHTML=ix.slice(s.p*page,s.p*page+page).map(i=>`<tr data-i="${i}" class="${click?'go':''}">`+cols.map((c,j)=>{const v=c.html?c.html(rows[i]):esc(c.f?c.f(rows[i][c.k]):rows[i][c.k]);return`<td class="${c.n?'n ':''}${c.c||''}">${click&&j===0?`<button>${v}</button>`:v}</td>`}).join('')+'</tr>').join('')||`<tr><td colspan="${cols.length}">No rows match.</td></tr>`;
+    box.querySelector('.pg').innerHTML=pages>1?`<button data-p="-1" ${s.p?'':'disabled'}>Previous</button><span>Page ${s.p+1} of ${pages} (${n0.format(ix.length)} rows)</span><button data-p="1" ${s.p<pages-1?'':'disabled'}>Next</button>`:`<span class="mute">${n0.format(ix.length)} ${ix.length===1?'row':'rows'}</span>`;
+  };
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.k){const k=b.dataset.k;if(s.k===k)s.desc=!s.desc;else{s.k=k;s.desc=!!cols.find(c=>c.k===k).n}s.p=0;draw();return}
+    if(b&&b.dataset.p){s.p+=+b.dataset.p;draw();return}
+    if(e.target.tagName==='INPUT')return;const tr=e.target.closest('tr[data-i]');if(tr&&click&&!String(getSelection()))click(rows[tr.dataset.i])});
+  box.addEventListener('change',e=>{const k=e.target.dataset.col;if(!k)return;e.stopPropagation();hid[id]=e.target.checked?hid[id].filter(x=>x!==k):[...hid[id],k];cols=all.filter((c,j)=>!j||!hid[id].includes(c.k));draw();save()});
+  const inp=box.querySelector('input[type=search]');if(inp)inp.addEventListener('input',()=>{s.q=inp.value;s.p=0;draw()});
+  draw();return box;
+}
+const hsList=a=>a.length<4?a.join(', '):`${a.slice(0,3).join(', ')} +${a.length-3} more`;
+const sec=(el,h,p)=>{const d=document.createElement('div');d.className='sec';d.innerHTML=(h?`<h2>${h}</h2>`:'')+(p?`<p class="mute">${p}</p>`:'');el.append(d);return d};
+
+// ---- columns
+const C={
+ prod:[{k:'c',t:'NPCMS',c:'c'},{k:'d',t:'Product',c:'d'},{k:'n',t:'Factories surveyed',n:1,f:n0.format},{k:'u',t:'Unit'},{k:'qm',t:'Quantity made',n:1,f:qt},{k:'qs',t:'Quantity sold',n:1,f:qt},{k:'gs',t:'Gross sales, ₹ crore',n:1,f:cr},{k:'ex',t:'Ex-factory value, ₹ crore',n:1,f:cr},{k:'rate',t:'Average ex-factory price, ₹ per unit',n:1,f:rt}],
+ fac:[{k:'dsl',t:'DSL',c:'c'},{k:'state',t:'State'},{k:'nic',t:'NIC',c:'c'},{k:'nps',t:'Selected products made',c:'d'},{k:'sel',t:'Output of these, ₹ crore',n:1,f:cr},{k:'tot',t:'Total output, ₹ crore',n:1,f:cr},{k:'share',t:'Share of output',n:1,f:pc},{k:'dom',t:'Domestic inputs, ₹ crore',n:1,f:cr},{k:'imp',t:'Imported inputs, ₹ crore',n:1,f:cr},{k:'w',t:'Multiplier',n:1,f:n2.format}],
+ inp:[{k:'c',t:'NPCMS',c:'c'},{k:'d',t:'Input',c:'d'},{k:'hss',t:'HS 2022 candidates',c:'hs',html:r=>esc(hsList(r.hs)),txt:r=>r.hs.join(' ')},{k:'n',t:'Factories surveyed',n:1,f:n0.format},{k:'u',t:'Unit'},{k:'dom_q',t:'Domestic quantity',n:1,f:qt},{k:'dom_v',t:'Domestic, ₹ crore',n:1,f:cr},{k:'imp_q',t:'Imported quantity',n:1,f:qt},{k:'imp_v',t:'Imported, ₹ crore',n:1,f:cr},{k:'tot',t:'Total, ₹ crore',n:1,f:cr},{k:'ish',t:'Imported share',n:1,f:pc},{k:'dr',t:'Domestic price, ₹ per unit',n:1,f:rt},{k:'ir',t:'Import price, ₹ per unit',n:1,f:rt}]};
+
+// ---- run
+function count(){if(!E)return;const q=mode==='hs'?E.readHs($('codes').value):E.readNp($('codes').value);$('cnt').textContent=`${n0.format(q.ok.length)} ${mode==='hs'?'HS':'NPCMS'} ${q.ok.length===1?'code':'codes'} recognised${q.bad.length?`, ${q.bad.length} not matched`:''}`}
+function read(){count();Q=mode==='hs'?E.readHs($('codes').value):E.readNp($('codes').value);np=mode==='hs'?E.hsToNp(Q.ok):Q.ok;off=new Set([...off].filter(c=>np.includes(c)))}
+function save(){store('asi-state',JSON.stringify(snap()))}
+const snap=()=>({mode,tab,hid,viz,codes:$('codes').value,off:[...off],f:fields.map(i=>$(i).value)});
+function go(fresh){if(fresh)for(const k in T)T[k]={};
+  R=E.run({codes:np.filter(c=>!off.has(c)),state:$('state').value,nic:$('nic').value,minShare:+$('share').value,weighted:$('wt').value==='1'});
+  for(const x of R.facs)x.nps=x.np.map(c=>c+' '+E.items[E.npIndex.get(c)].d).join('; ');for(const r of R.inputs)r.hss=r.hs[0]||'';
+  const k=R.kpi,inp=k.dom+k.imp;
+  $('kpi').innerHTML=[[n0.format(np.length-off.size),'NPCMS codes searched'],[n0.format(k.n),`factories surveyed (about ${n0.format(k.est)} in all)`],['₹'+cr(k.sel)+' cr','output of these products'],['₹'+cr(k.dom)+' cr','domestic inputs'],['₹'+cr(k.imp)+' cr',`imported inputs (${pc(inp?k.imp/inp:0)} of inputs)`]].map(a=>`<div><b>${a[0]}</b><span>${a[1]}</span></div>`).join('');
+  $('notes').innerHTML=Q.bad.length?`<div class="note">${Q.bad.map(b=>`<div><b>${esc(b.code)}</b>: ${esc(b.why)}${b.use.length?'. Now '+b.use.join(' and '):''}</div>`).join('')}${Q.bad.some(b=>b.use.length)?'<button id="fix">Use the HS 2022 codes instead</button>':''}</div>`:'';
+  if($('fix'))$('fix').onclick=()=>{let t=$('codes').value;const u=[];for(const b of Q.bad)if(b.use.length){t=t.replace(new RegExp('\\b'+b.code.replace(/^0/,'0?')+'\\b','g'),'');u.push(...b.use)}$('codes').value=tidy(t+'\n'+u.join('\n'));search()};
+  view();save()}
+function search(){T.codes={};off.clear();read();if(!np.length)tab='codes';go(true)}
+const tidy=t=>t.split(/\r?\n/).map(l=>l.trim()).filter(l=>/[0-9]/.test(l)).join('\n');
+function hint(){$('hint').textContent=mode==='hs'?'One code per line, or paste an Excel column. A note after the code is fine. 6 digits; a lost front zero is put back. 4 digits, such as 8413, brings in the whole heading.':'One code per line, or paste an Excel column. A note after the code is fine. 7 digits; a lost front zero is put back. 5 digits brings in the whole CPC group.';$('m-hs').setAttribute('aria-pressed',mode==='hs');$('m-np').setAttribute('aria-pressed',mode==='np')}
+
+function view(){for(const t of['codes','prod','fac','inp','viz'])$('t-'+t).setAttribute('aria-selected',t===tab);const v=$('view');v.textContent='';({codes:vCodes,prod:vProd,fac:vFac,inp:vInp,viz:vViz})[tab](v)}
+const item=c=>E.items[E.npIndex.get(c)];
+const conv=()=>mode==='hs'?Q.ok.map(h=>{const r=E.hs22.get(h),c=E.hsToCpc(h);return{h,d:r.d,o:r.o,cpc:c.join(', '),np:c.flatMap(x=>E.cpcNp.get(x)||[]).join(', ')}}):Q.ok.map(c=>{const p=item(c);return{c,d:p.d,cpc:p.cpc,o:E.cpcToHs07(p.cpc).join(', '),h:E.cpcToHs22(p.cpc).join(', ')}});
+const hsOut=()=>E.npToHs(np.filter(c=>!off.has(c))).map(h=>({h,d:E.hs22.get(h).d,given:mode==='hs'?(Q.ok.includes(h)?'Yes':'No'):''}));
+function vCodes(v){
+  if(!np.length){sec(v,'No codes yet','Paste HS or NPCMS codes above and press Find, or look up a code by name.');return}
+  const cnt=new Map(R.products.map(p=>[p.c,p.n]));
+  if(mode==='hs'){const z=sec(v,'Your HS codes','How each code was converted.');const drop=table('mine',[{k:'h',t:'HS 2022',c:'c'},{k:'d',t:'Description',c:'d'},{k:'o',t:'HS 2007',c:'c'},{k:'cpc',t:'CPC'},{k:'k',t:'NPCMS codes',n:1},{k:'x',t:'',nosort:1,html:r=>`<button class="rm" data-rm="${r.h}">Remove</button>`,txt:()=>''}],conv().map(r=>({...r,k:r.np?r.np.split(', ').length:0})),{sort:'h',desc:false,page:25});
+    drop.addEventListener('click',e=>{const h=e.target.dataset.rm;if(h){$('codes').value=Q.ok.filter(x=>x!==h).join('\n');search()}});z.append(drop)}
+  const a=sec(v,mode==='hs'?'NPCMS codes for your HS codes':'Your NPCMS codes','Untick a code to leave it out of every table.');
+  const br=document.createElement('div');br.className='row';br.innerHTML='<button>Tick all</button><button>Untick all</button><button>Copy NPCMS codes</button>';a.append(br);
+  const b=br.children;b[0].onclick=()=>{off.clear();go()};b[1].onclick=()=>{off=new Set(np);go()};b[2].onclick=e=>copy(np.filter(c=>!off.has(c)),e.target);
+  const src=new Map();if(mode==='hs')for(const h of Q.ok)for(const c of E.hsToCpc(h)){if(!src.has(c))src.set(c,[]);src.get(c).push(h)}
+  const rows=np.map(c=>({on:off.has(c)?0:1,c,d:item(c).d,u:item(c).u,cpc:item(c).cpc+' '+E.cpcName.get(item(c).cpc),from:(mode==='hs'?src.get(item(c).cpc):E.cpcToHs22(item(c).cpc)).join(', '),n:cnt.get(c)||0}));
+  const t=table('codes',[{k:'on',t:'Use',html:r=>`<input type="checkbox" data-c="${r.c}" aria-label="Use ${r.c}" ${r.on?'checked':''}>`,txt:()=>''},{k:'c',t:'NPCMS',c:'c'},{k:'d',t:'Description',c:'d'},{k:'u',t:'Unit'},{k:'cpc',t:'CPC group',c:'d'},{k:'from',t:mode==='hs'?'From your HS codes':'HS 2022 candidates',c:'hs'},{k:'n',t:'Factories making it',n:1,f:n0.format}],rows,{sort:'c',desc:false});
+  t.addEventListener('change',e=>{const c=e.target.dataset.c;if(c){e.target.checked?off.delete(c):off.add(c);go()}});a.append(t);
+  const o=hsOut(),h=sec(v,mode==='hs'?'All HS 2022 codes linked to these NPCMS codes':'HS 2022 codes for these NPCMS codes',mode==='hs'?'More than you entered, because one NPCMS group can cover several HS codes.':'One NPCMS group can cover several HS codes, so check the descriptions.');
+  const hb=document.createElement('div');hb.className='row';hb.innerHTML='<button>Copy HS codes</button>';h.append(hb);hb.firstChild.onclick=e=>copy(o.map(x=>x.h),e.target);
+  h.append(table('hsout',[{k:'h',t:'HS 2022',c:'c'},{k:'d',t:'Description',c:'d'},...(mode==='hs'?[{k:'given',t:'In your list'}]:[])],o,{sort:'h',desc:false,page:50}));
+}
+function vProd(v){const a=sec(v,'What these factories make and sell','Block J. Select a product to see its factories.');a.append(table('prod',C.prod,R.products,{sort:'ex',click:showProd}))}
+const showProd=r=>open_(r.c+' '+r.d,d=>d.append(table('mk',[{k:'dsl',t:'DSL',c:'c'},{k:'state',t:'State'},{k:'nic',t:'NIC'},{k:'qm',t:`Made (${esc(r.u)})`,n:1,f:qt},{k:'qs',t:`Sold (${esc(r.u)})`,n:1,f:qt},{k:'gs',t:'Gross sales, ₹ crore',n:1,f:cr},{k:'ex',t:'Ex-factory value, ₹ crore',n:1,f:cr},{k:'r',t:'Price, ₹ per unit',n:1,f:rt}],E.makers(r.c,R.facs),{sort:'ex',click:fact})));
+function vFac(v){const a=sec(v,'Factories that make these products','As reported, not weighted. Select a factory for its full record.');const f=document.createElement('div');f.className='row';f.innerHTML='<input id="dsl" inputmode="numeric" placeholder="Open any DSL" aria-label="DSL number"><button>Open factory</button><span class="mute" role="status"></span>';a.append(f);
+  const op=()=>{const i=E.dslIndex.get(f.children[0].value.trim());if(i==null)f.children[2].textContent='No factory with that DSL in ASI 2024-25.';else{f.children[2].textContent='';fact({f:i})}};f.children[1].onclick=op;f.children[0].onkeydown=e=>{if(e.key==='Enter')op()};
+  a.append(table('fac',C.fac,R.facs,{sort:'sel',click:fact}))}
+const inpRows=()=>R.inputs.filter(r=>(opt.special||!r.special)&&(opt.src==='all'||(opt.src==='dom'?r.nd:r.ni)));
+function vInp(v){const k=R.kpi,a=sec(v,'What these factories buy',`Blocks H and I. ${k.tot?`The selected products are ${pc(k.sel/k.tot)} of these factories’ output; inputs are for the whole factory. `:''}Select an input to see who uses it.`);
+  const f=document.createElement('div');f.className='row';f.innerHTML=`<select aria-label="Source"><option value="all">Domestic and imported</option><option value="dom">Bought in India (block H)</option><option value="imp">Imported directly (block I)</option></select><label class="row" style="font-weight:400;gap:6px"><input type="checkbox" style="width:20px;height:20px;min-height:0;margin:0" ${opt.special?'checked':''}>Show fuel, power, packing and other items without a product code</label><button>Convert these inputs to HS codes</button>`;
+  f.children[0].value=opt.src;f.children[0].onchange=e=>{opt.src=e.target.value;view()};f.querySelector('input').onchange=e=>{opt.special=e.target.checked;view()};
+  f.children[2].onclick=()=>open_('HS 2022 codes for these inputs',d=>{const rs=inpRows().filter(r=>!r.special),m=new Map();for(const r of rs)for(const h of r.hs){if(!m.has(h))m.set(h,[]);m.get(h).push(r.c)}const o=[...m].map(([h,c])=>({h,d:E.hs22.get(h).d,c:c.join(', ')}));const b=document.createElement('div');b.className='row';b.innerHTML='<button>Copy HS codes</button><button>Copy NPCMS codes</button>';b.children[0].onclick=e=>copy(o.map(x=>x.h).sort(),e.target);b.children[1].onclick=e=>copy(rs.map(r=>r.c).sort(),e.target);d.append(b);d.append(table('ihs',[{k:'h',t:'HS 2022',c:'c'},{k:'d',t:'Description',c:'d'},{k:'c',t:'From input NPCMS',c:'d'}],o,{sort:'h',desc:false}))});
+  a.append(f);a.append(table('inp',C.inp,inpRows(),{sort:'tot',click:showInp}))}
+const showInp=r=>open_(r.c+' '+r.d,d=>{if(r.hs.length){const p=document.createElement('p');p.className='mute';p.style.marginBlock='8px';p.innerHTML='<b>HS 2022 candidates</b><br>'+r.hs.map(h=>esc(h+' '+E.hs22.get(h).d)).join('<br>');d.append(p)}
+    d.append(table('us',[{k:'dsl',t:'DSL',c:'c'},{k:'state',t:'State'},{k:'nic',t:'NIC'},{k:'src',t:'Source'},{k:'q',t:`Quantity (${esc(r.u||'not given')})`,n:1,f:qt},{k:'v',t:'Value, ₹ crore',n:1,f:cr},{k:'r',t:'Price, ₹ per unit',n:1,f:rt}],E.users(r.c,R.facs),{sort:'v',click:fact}))});
+
+// ---- charts
+const tip=$('tip');
+const showTip=(e,t)=>{tip.textContent=t;tip.hidden=false;const w=tip.offsetWidth,h=tip.offsetHeight;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,e.clientX+14))+'px';tip.style.top=Math.max(8,e.clientY+h+20>innerHeight?e.clientY-h-12:e.clientY+16)+'px'};
+const watch=new Set();let lastW=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lastW){lastW=innerWidth;for(const f of[...watch])f()}});
+async function saveFile(filename,data){if(dl)await dl.save({filename,data});else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}}
+function chart(el,{title,sub,legend,rows,make,head,pts}){
+  const d=document.createElement('div');d.className='ch';d.innerHTML=`<div class="row"><h3></h3><span class="row"><button>Copy data</button><button>Save image</button></span></div><p class="mute"></p>${legend?'<div class="lg"><span><i style="background:var(--s1)"></i>Domestic</span><span><i style="background:var(--s2)"></i>Imported</span></div>':''}<svg role="group"></svg>`;
+  d.querySelector('h3').textContent=title;d.querySelector('p').textContent=sub;el.append(d);const g=d.querySelector('svg'),[b1,b2]=d.querySelectorAll('button');
+  if(!rows.length){g.remove();b1.remove();b2.remove();d.insertAdjacentHTML('beforeend','<p>Nothing to show for this search.</p>');return}
+  let m;const draw=()=>{if(!g.isConnected){watch.delete(draw);return}const W=g.clientWidth;if(!W)return;m=make(W);g.setAttribute('viewBox',`0 0 ${W} ${m.H}`);g.style.height=m.H+'px';g.innerHTML=m.s};draw();watch.add(draw);
+  const at=e=>{const n=e.target.closest('g[data-i]');return n&&rows[n.dataset.i]};
+  g.onpointermove=e=>{if(pts){const r=g.getBoundingClientRect(),n=pts.length,i=Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left-m.l)/(r.width-m.l-m.r)*(n-1))));g.querySelector('.cross').setAttribute('d',`M${m.l+(n>1?i/(n-1):1)*(r.width-m.l-m.r)} 12V${m.H-40}`);showTip(e,`Largest ${n0.format(i+1)} factories\n${pc(pts[i])} of output`);return}const r=at(e);r?showTip(e,r.tip):tip.hidden=true};
+  g.onpointerleave=()=>{tip.hidden=true;if(pts)g.querySelector('.cross').setAttribute('d','')};
+  g.onclick=e=>{const r=at(e);if(r&&r.go){tip.hidden=true;r.go()}};g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){const r=at(e);if(r&&r.go){e.preventDefault();r.go()}}};
+  b1.onclick=()=>copy([head.join('\t'),...rows.map(r=>r.out.join('\t'))],b1,`Copied`);
+  b2.onclick=async()=>{const t=b2.textContent;try{const W=900,q=make(W);await saveFile('ASI_'+title.replace(/[^A-Za-z0-9]+/g,'_').replace(/_$/,'')+'.png',await toPng(title,sub,legend,'Source: Annual Survey of Industries 2024-25, FED analysis',q.s,W,q.H));b2.textContent='Saved'}catch(e){b2.textContent=e.code==='declined'?'Cancelled':'Did not save'}setTimeout(()=>b2.textContent=t,1800)};
+}
+const money=v=>'₹'+cr(v)+' cr';
+const SIZES=[[1e7,'Under|₹1 cr'],[1e8,'₹1 to|10 cr'],[5e8,'₹10 to|50 cr'],[2.5e9,'₹50 to|250 cr'],[1e10,'₹250 to|1,000 cr'],[Infinity,'Over|₹1,000 cr']];
+const setFilter=(i,v)=>{$(i).value=$(i).value===v?'':v;go(true)};
+// what can be shown, and by what
+const MEAS={sel:['Output of selected products',money],gs:['Gross sales of selected products',money],n:['Factories surveyed',n0.format],est:['Factories, all-India estimate',n0.format],inp:['Inputs, domestic and imported',money],imp:['Imported inputs',money],ish:['Imported share of inputs',pc],qm:['Quantity made',qt],rate:['Average ex-factory price, ₹ per unit',rt]};
+const GROUP={product:['Product',['sel','gs','n','est','qm','rate']],input:['Input',['inp','imp','ish','n']],state:['State',['sel','n','est','inp','imp','ish']],nic:['Industry (NIC)',['sel','n','est','inp','imp','ish']],factory:['Factory (DSL)',['sel','inp','imp','ish']]};
+function series(g,m,top){
+  const wt=$('wt').value==='1';let L;
+  if(g==='product')L=R.products.map(p=>({label:p.d,code:p.c,sel:p.ex,gs:p.gs,n:p.n,est:p.est,qm:p.qm,rate:p.rate,u:p.u,go:()=>showProd(p)}));
+  else if(g==='input')L=R.inputs.filter(r=>!r.special).map(r=>({label:r.d,code:r.c,n:r.n,dom:r.dom_v,imp:r.imp_v,go:()=>showInp(r)}));
+  else if(g==='factory')L=R.facs.map(x=>({label:'DSL '+x.dsl+', '+x.state,code:x.dsl,sel:x.sel,dom:x.dom,imp:x.imp,go:()=>fact(x)}));
+  else{const M=new Map();for(const x of R.facs){const k=g==='state'?x.st:x.nic.slice(0,2);let o=M.get(k);if(!o)M.set(k,o={label:g==='state'?x.state:NIC[k]||'NIC '+k,code:k,sel:0,n:0,est:0,dom:0,imp:0,go:()=>setFilter(g,k)});const w=wt?x.w:1;o.sel+=w*x.sel;o.n++;o.est+=x.w*x.un;o.dom+=w*x.dom;o.imp+=w*x.imp}L=[...M.values()]}
+  const f=MEAS[m][1];
+  for(const o of L){const s=(o.dom||0)+(o.imp||0);o.v=m==='inp'?[o.dom,o.imp]:[m==='ish'?(s?o.imp/s:0):o[m]||0];o.t=o.v.reduce((a,b)=>a+b,0);o.big=s;
+    o.tip=`${o.label}${g==='product'||g==='input'?' ('+o.code+')':''}\n${MEAS[m][0]}: ${f(o.t)}${o.u&&(m==='qm'||m==='rate')?(m==='qm'?' ':' per ')+o.u:''}`+(m==='inp'||m==='ish'||m==='imp'?`\nDomestic ${money(o.dom)}\nImported ${money(o.imp)}`:'')+(o.n!=null&&m!=='n'?`\n${n0.format(o.n)} factories surveyed`:'')+(g==='state'||g==='nic'?`\nSelect to filter`:'');
+    const c=['sel','gs','inp','imp'].includes(m);o.out=[o.code,o.label,...(m==='inp'?[o.dom/1e7,o.imp/1e7]:[c?o.t/1e7:o.t])]}
+  // a share means little on a tiny base, so shares are taken among the 40 largest by input value
+  if(m==='ish')L=L.sort((a,b)=>b.big-a.big).slice(0,40);
+  return L.filter(o=>o.t>0).sort((a,b)=>b.t-a.t).slice(0,top)}
+const totalsNote=()=>($('wt').value==='1'?'Weighted estimate':'Surveyed factories only')+($('state').value?', '+STATES[$('state').value]:'');
+function vViz(v){
+  const a=sec(v,'Build a chart','Choose what to show and how to group it. Select a bar to open or filter it.');
+  if(!R.facs.length){a.insertAdjacentHTML('beforeend','<p>No factories match this search.</p>');return}
+  if(!GROUP[viz.g][1].includes(viz.m))viz.m=GROUP[viz.g][1][0];
+  const o=(l,x)=>l.map(([k,t])=>`<option value="${k}" ${k===x?'selected':''}>${t}</option>`).join('');
+  a.insertAdjacentHTML('beforeend',`<div class="pickr"><label>Group by<select id="vg">${o(Object.entries(GROUP).map(([k,g])=>[k,g[0]]),viz.g)}</select></label><label>Show<select id="vm">${o(GROUP[viz.g][1].map(k=>[k,MEAS[k][0]]),viz.m)}</select></label><label>Bars<select id="vn">${o([['10','Top 10'],['20','Top 20'],['40','Top 40']],viz.n)}</select></label></div>`);
+  for(const[i,k]of[['vg','g'],['vm','m'],['vn','n']])$(i).onchange=e=>{viz[k]=e.target.value;save();view();$(i).focus()};
+  const rows=series(viz.g,viz.m,+viz.n),un=['n','est','sel_f'].includes(viz.m),by=GROUP[viz.g][0].replace(/ \(.*/,'').toLowerCase();
+  chart(a,{title:`${MEAS[viz.m][0].replace(/, ₹.*/,'')} by ${by}`,sub:viz.m==='n'?'Number of factories in the survey':viz.m==='est'?'All-India estimate':viz.g==='factory'?(viz.m==='ish'?'Among the 40 largest by input value. As reported':'₹ crore, as reported'):viz.m==='qm'?'Units differ by product. '+totalsNote():viz.m==='rate'?'₹ per unit; units differ by product, and one misreported quantity can distort a price. '+totalsNote():viz.m==='ish'?(viz.g==='input'?'Among the 40 largest by input value. ':'')+totalsNote():'₹ crore. '+totalsNote(),legend:viz.m==='inp',rows,make:W=>barSvg(W,rows,{fmt:MEAS[viz.m][1]}),head:['Code',GROUP[viz.g][0],...(viz.m==='inp'?['Domestic, ₹ crore','Imported, ₹ crore']:[MEAS[viz.m][0]+(['sel','gs','imp'].includes(viz.m)?', ₹ crore':'')])]});
+  const b=sec(v,'At a glance','');const two=document.createElement('div');two.className='two';b.append(two);
+  const S=SIZES.map(([,label])=>({label,t:0}));for(const x of R.facs)S[SIZES.findIndex(z=>x.tot<z[0])].t++;for(const r of S){const l=r.label.replace('|',' ');r.tip=`${l} total output\n${n0.format(r.t)} factories (${pc(r.t/R.facs.length)})`;r.out=[l,r.t]}
+  chart(two,{title:'Factories by size',sub:'Surveyed factories, by total yearly output',rows:S,make:W=>colSvg(W,S,{fmt:n0.format}),head:['Total output','Factories surveyed']});
+  const so=R.facs.map(x=>x.sel).sort((p,q)=>q-p),all=so.reduce((p,q)=>p+q,0)||1;let c=0;const pts=so.map(x=>(c+=x)/all),mk=[10,50,100].filter(k=>k<=so.length);
+  chart(two,{title:'How concentrated is output',sub:mk.length?mk.map(k=>`Top ${k}: ${pc(pts[k-1])}`).join('. ')+'. As reported':'As reported',rows:pts.map((p,i)=>({out:[i+1,p]})),pts,make:W=>curveSvg(W,pts,{marks:mk}),head:['Largest factories','Share of output']});
+  const st=series('state','sel',10),ip=series('input','inp',10);
+  chart(two,{title:'Output by state',sub:'Top 10, ₹ crore. '+totalsNote(),rows:st,make:W=>barSvg(W,st,{fmt:money}),head:['Code','State','Output, ₹ crore']});
+  chart(two,{title:'Main inputs, domestic and imported',sub:'Top 10, ₹ crore. '+totalsNote(),legend:true,rows:ip,make:W=>barSvg(W,ip,{fmt:money}),head:['Code','Input','Domestic, ₹ crore','Imported, ₹ crore']});
+  const pr=R.inputs.filter(r=>!r.special&&r.nd>=3&&r.ni>=3&&r.dr&&r.ir).sort((x,y)=>y.tot-x.tot).slice(0,15).map(r=>({label:r.d,t:r.ir/r.dr,go:()=>showInp(r),tip:`${r.d} (${r.c})\nImported ₹${rt(r.ir)} per ${r.u}, ${r.ni} factories\nDomestic ₹${rt(r.dr)} per ${r.u}, ${r.nd} factories`,out:[r.c,r.d,r.u,r.dr,r.ir,r.ir/r.dr]})).sort((x,y)=>x.t-y.t);
+  chart(b,{title:'Import price compared with domestic price',sub:'15 largest inputs bought both ways by at least 3 factories. Left of the line, imports are cheaper. Quality and grade can differ',rows:pr,make:W=>ratioSvg(W,pr),head:['Code','Input','Unit','Domestic price','Import price','Import ÷ domestic']});
+}
+function open_(t,fill){for(const k of['mk','us','ihs','fj','fh','fi'])T[k]={};tip.hidden=true;$('dt').textContent=t;$('db').textContent='';fill($('db'));if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
+function fact(x){const f=E.factory(x.f);open_('Factory '+f.dsl,d=>{const p=document.createElement('p');p.textContent=`${f.state}, ${f.sec.toLowerCase()}. NIC ${f.nic}${NIC[f.nic.slice(0,2)]?' ('+NIC[f.nic.slice(0,2)]+')':''}. ${f.scheme} unit, multiplier ${n2.format(f.w)}${f.un>1?`, joint return for ${f.un} units`:''}. Total output ₹${cr(f.tot)} crore.`;d.append(p);
+  const add=(h,id,c,r,s)=>{const e=sec(d,h);r.length?e.append(table(id,c,r,{sort:s,find:false})):e.insertAdjacentHTML('beforeend','<p>None reported.</p>')};
+  const b=[{k:'c',t:'NPCMS',c:'c'},{k:'d',t:'Item',c:'d'},{k:'u',t:'Unit'}],i=r=>r.map(y=>({...y,r:y.q&&y.v?y.v/y.q:null})),ic=[...b,{k:'q',t:'Quantity used',n:1,f:qt},{k:'v',t:'Value, ₹ crore',n:1,f:cr},{k:'r',t:'Price, ₹ per unit',n:1,f:rt}];
+  add('Products (block J)','fj',[...b,{k:'qm',t:'Made',n:1,f:qt},{k:'qs',t:'Sold',n:1,f:qt},{k:'gs',t:'Gross sales, ₹ crore',n:1,f:cr},{k:'ex',t:'Ex-factory value, ₹ crore',n:1,f:cr}],f.J,'ex');add('Domestic inputs (block H)','fh',ic,i(f.H),'v');add('Imported inputs (block I)','fi',ic,i(f.I),'v')})}
+async function copy(a,b,done){const t=b.textContent;try{await navigator.clipboard.writeText(a.join('\n'));b.textContent=done||`Copied ${a.length}`}catch{b.textContent='Copy was blocked'}setTimeout(()=>b.textContent=t,1600)}
+
+// ---- Excel: one file with every table for the current search
+const lib=()=>window.XLSX?Promise.resolve():new Promise((y,n)=>{const s=document.createElement('script');s.src='vendor/xlsx.full.min.js';s.onload=y;s.onerror=()=>n(Error('The Excel writer could not load. Check the connection and try again.'));document.head.append(s)});
+function book(){const X=XLSX,b=X.utils.book_new(),c=v=>v/1e7,put=(n,h,r)=>{const s=X.utils.aoa_to_sheet([h,...r]);s['!cols']=h.map(x=>({wch:/Desc|Product|Input|Item|made$/.test(x)?46:Math.max(12,Math.min(22,x.length))}));s['!autofilter']={ref:s['!ref']};X.utils.book_append_sheet(b,s,n)};
+  const sel=i=>$(i).selectedOptions[0].textContent,wt=$('wt').value==='1';
+  put('About',['Item','Value'],[['Source','Annual Survey of Industries 2024-25, blocks J, H and I'],['Codes entered',mode==='hs'?'HS 2022':'NPCMS 2011'],['State',sel('state')],['Industry',sel('nic')],['Products as share of output',sel('share')],['Totals in Products and Inputs',sel('wt')],['Factories, factory products and factory inputs','As reported, not weighted'],['Values','₹ crore'],['Inputs','For the whole factory, not only the selected products'],['HS candidates','Linked at CPC 5-digit level; check descriptions'],...Q.bad.map(x=>['Not matched: '+x.code,x.why+(x.use.length?'. Now '+x.use.join(', '):'')])]);
+  const cv=conv();mode==='hs'?put('Code match',['HS 2022','Description','HS 2007','CPC','NPCMS'],cv.map(r=>[r.h,r.d,r.o,r.cpc,r.np])):put('Code match',['NPCMS','Description','CPC','HS 2007','HS 2022'],cv.map(r=>[r.c,r.d,r.cpc,r.o,r.h]));
+  put('NPCMS codes',['NPCMS','Description','Unit','CPC','Used in search'],np.map(x=>{const p=item(x);return[x,p.d,p.u,p.cpc,off.has(x)?'No':'Yes']}));put('HS codes',['HS 2022','Description'],hsOut().map(r=>[r.h,r.d]));
+  const by=(a,k)=>[...a].sort((x,y)=>y[k]-x[k]);
+  put('Products (J)',['NPCMS','Product','Unit','Factories surveyed','Factories estimated','Quantity made','Quantity sold','Gross sales ₹ cr','Ex-factory ₹ cr','₹ per unit'],by(R.products,'ex').map(p=>[p.c,p.d,p.u,p.n,p.est,p.qm,p.qs,c(p.gs),c(p.ex),p.rate]));
+  put('Factories',['DSL','State','NIC','Sector','Selected products made','Output of these ₹ cr','Total output ₹ cr','Share of output','Domestic inputs ₹ cr','Imported inputs ₹ cr','Multiplier','Units in return'],by(R.facs,'sel').map(x=>[x.dsl,x.state,x.nic,x.sec,x.nps,c(x.sel),c(x.tot),x.share,c(x.dom),c(x.imp),x.w,x.un]));
+  put('Inputs (H and I)',['NPCMS','Input','HS 2022 candidates','Unit','Factories surveyed','Domestic quantity','Domestic ₹ cr','Imported quantity','Imported ₹ cr','Total ₹ cr','Imported share','Domestic ₹ per unit','Import ₹ per unit'],by(R.inputs,'tot').map(r=>[r.c,r.d,r.hs.join(', '),r.u,r.n,r.dom_q,c(r.dom_v),r.imp_q,c(r.imp_v),c(r.tot),r.ish,r.dr,r.ir]));
+  const want=new Set(np.filter(x=>!off.has(x))),jl=[],il=[];for(const x of R.facs){const f=E.factory(x.f);for(const l of f.J)jl.push([f.dsl,f.state,l.c,l.d,want.has(l.c)?'Yes':'No',l.u,l.qm,l.qs,c(l.gs),c(l.ex),f.w]);for(const[s,B]of[['Domestic',f.H],['Imported',f.I]])for(const l of B)il.push([f.dsl,f.state,s,l.c,l.d,l.u,l.q,c(l.v),l.q&&l.v?l.v/l.q:null,f.w])}
+  put('Factory products',['DSL','State','NPCMS','Product','Selected','Unit','Quantity made','Quantity sold','Gross sales ₹ cr','Ex-factory ₹ cr','Multiplier'],jl);put('Factory inputs',['DSL','State','Source','NPCMS','Input','Unit','Quantity','Value ₹ cr','₹ per unit','Multiplier'],il.slice(0,1048000));
+  return new Blob([X.write(b,{type:'array',bookType:'xlsx',compression:true})])}
+$('xl').onclick=async()=>{const m=$('xlmsg');m.textContent='Preparing the file';try{await lib();await new Promise(r=>setTimeout(r,30));await saveFile('ASI_Assistant_'+(mode==='hs'?'HS':'NPCMS')+'_search.xlsx',book());m.textContent='File ready.'}catch(e){m.textContent=e.code==='declined'?'Download cancelled.':'Download did not work: '+(e.message||e.code)}};
+
+// ---- controls
+for(const t of['codes','prod','fac','inp','viz'])$('t-'+t).onclick=()=>{tab=t;view();save()};
+const setMode=m=>{if(m===mode)return;mode=m;$('codes').value='';hint();$('hits').hidden=true;$('q').value='';$('codes').focus()};
+$('m-hs').onclick=()=>setMode('hs');$('m-np').onclick=()=>setMode('np');$('go').onclick=search;
+$('codes').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))search()};
+$('clr').onclick=()=>{$('codes').value='';search();$('codes').focus()};
+const getLists=()=>{try{return JSON.parse(store('asi-lists'))||{}}catch{return{}}};
+function drawLists(cur=''){const l=getLists();$('lists').innerHTML='<option value="">Open a list</option><option value="*">Capital goods (93 HS codes)</option>'+Object.keys(l).sort().map(k=>`<option value="${esc('='+k)}">${esc(k)}</option>`).join('');$('lists').value=cur}
+$('lists').onchange=()=>{const k=$('lists').value;if(!k)return;const l=k==='*'?{mode:'hs',codes:E.capital.join('\n')}:getLists()[k.slice(1)];mode=l.mode;hint();$('codes').value=l.codes;$('kform').hidden=true;search()};
+$('keep').onclick=()=>{const k=$('lists').value;$('kname').value=k[0]==='='?k.slice(1):'';$('kdel').hidden=k[0]!=='=';$('kform').hidden=!$('kform').hidden;if(!$('kform').hidden)$('kname').focus()};
+$('kform').onsubmit=e=>{e.preventDefault();const k=$('kname').value.trim();if(!k)return;const l=getLists();l[k]={mode,codes:$('codes').value};store('asi-lists',JSON.stringify(l));const ok=!!getLists()[k];drawLists(ok?'='+k:'');$('kform').hidden=true;$('cnt').textContent=ok?`Saved as ${k}`:'This browser did not allow saving'};
+$('kdel').onclick=()=>{const l=getLists();delete l[$('lists').value.slice(1)];store('asi-lists',JSON.stringify(l));drawLists();$('kform').hidden=true;$('cnt').textContent='List deleted'};
+$('codes').oninput=()=>count();
+for(const i of fields)$(i).onchange=()=>go(true);
+$('dx').onclick=()=>$('dlg').close();$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+$('q').oninput=()=>{const r=E.find($('q').value,mode),h=$('hits');h.hidden=!$('q').value.trim();h.innerHTML=r.length?`<button data-all="1"><b>Add all ${r.length} matches</b></button>`+r.slice(0,60).map(x=>`<button data-c="${x[0]}"><b>${x[0]}</b> ${esc(x[1])}</button>`).join(''):'<p style="padding:10px;margin:0">No code matches. Try fewer words.</p>'};
+$('hits').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.all?E.find($('q').value,mode).map(x=>x[0]):[b.dataset.c];$('codes').value=tidy($('codes').value+'\n'+a.join('\n'));$('hits').hidden=true;$('q').value='';search()};
+document.addEventListener('click',e=>{if(!e.target.closest('.pick'))$('hits').hidden=true});
+addEventListener('claude:export',e=>{const m={prod:[C.prod,R.products],fac:[C.fac,R.facs],inp:[C.inp,inpRows()]}[tab];if(m)e.detail.setRows('#view table',m[1].map(r=>Object.fromEntries(m[0].map(c=>[c.t,String(c.txt?c.txt(r):c.f?c.f(r[c.k]):r[c.k]??'')]))))});
+
+// ---- load: each block is its own file, so more blocks can be added the same way
+const FILES=[['codes','code lists'],['factories','factory list'],['blockJ','products (block J)'],['blockH','domestic inputs (block H)'],['blockI','imported inputs (block I)']];
+const js=u=>new Promise((y,n)=>{const s=document.createElement('script');s.src=u;s.onload=y;s.onerror=()=>n(Error(u));document.head.append(s)});
+async function unpack(s){const b=Uint8Array.from(atob(s),c=>c.charCodeAt(0));return JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
+async function start(saved){hint();drawLists();try{const raw={};let i=0;for(const[f,t]of FILES){$('wait').textContent=`Loading ${t}: file ${++i} of ${FILES.length}`;await js('data/'+f+'.js');raw[f]=await unpack(ASI[f]);delete ASI[f]}
+  E=createEngine(raw);
+  for(const s of E.states)$('state').add(new Option(STATES[s]||s,s));for(const k of [...new Set(E.F.nic.map(x=>x.slice(0,2)))].sort())$('nic').add(new Option(k+(NIC[k]?' '+NIC[k]:''),k));
+  let s=saved;if(!s||!s.f)try{s=JSON.parse(store('asi-state'))}catch{}
+  if(s&&s.f){mode=s.mode;tab=s.tab;hid=s.hid||{};Object.assign(viz,s.viz);$('codes').value=/\n/.test(s.codes)?s.codes:s.codes.trim().split(/\s+/).join('\n');fields.forEach((x,j)=>{if(s.f[j]!=null)$(x).value=s.f[j]});off=new Set(s.off)}else $('codes').value=E.capital.join('\n');
+  hint();read();$('wait').hidden=true;$('out').hidden=false;go(true)}
+  catch(e){$('wait').textContent='The data did not load. Reload the page to try again. ('+e.message+')'}}
+window.claude?.hot?.snapshot(()=>E?snap():{});
+if(window.claude?.use)claude.use('downloads').then(d=>{dl=d});
+window.claude?.hot?.ready?claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script></body></html>

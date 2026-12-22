@@ -1,0 +1,10 @@
+# Private: kept in Fedev-org/ASI-Assistant-data, never in this public repository
+raw/
+docs/
+reference/
+*.zip
+*.xlsx
+dist/
+__pycache__/
+*.csv
+.DS_Store
